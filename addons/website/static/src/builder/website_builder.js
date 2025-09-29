@@ -13,6 +13,7 @@ import { Plugin } from "@html_editor/plugin";
 import { revertPreview } from "@html_builder/core/utils";
 import { websiteSnippetModelPatch } from "./snippet_model";
 import { rpc } from "@web/core/network/rpc";
+import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 
 // Other Plugins depend on those 2 plugins, but they are not used in translation
 // mode.
@@ -44,6 +45,7 @@ export class WebsiteBuilder extends Component {
             beforeUnload: (ev) => this.onBeforeUnload(ev),
             beforeLeave: () => this.onBeforeLeave(),
         });
+        useHotkey("alt+s", () => this.save({ close: false }));
         onWillStart(async () => {
             this.translatedElements = this.props.translation
                 ? await rpc("/website/get_translated_elements")
@@ -101,12 +103,16 @@ export class WebsiteBuilder extends Component {
         return true;
     }
 
-    async save() {
+    async save({ close = true } = {}) {
         // TODO: handle the urgent save and the fail of the save operation
         await this.editor.shared.operation.next(
             async () => {
-                await this.editor.shared.savePlugin.save();
-                this.props.builderProps.closeEditor();
+                await this.editor.shared.savePlugin.save({
+                    shouldSkipAfterSaveHandlers: () => close,
+                });
+                if (close) {
+                    this.props.builderProps.closeEditor();
+                }
             },
             { withLoadingEffect: false }
         );
