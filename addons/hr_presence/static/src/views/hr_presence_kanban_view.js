@@ -1,6 +1,4 @@
 import { registry } from "@web/core/registry";
-
-import { kanbanView } from "@web/views/kanban/kanban_view";
 import { KanbanController } from "@web/views/kanban/kanban_controller";
 import { HrPresenceActionMenus } from "../search/hr_presence_action_menus/hr_presence_action_menus";
 
@@ -11,7 +9,8 @@ export class EmployeeKanbanController extends KanbanController {
     };
 }
 
-registry.category("views").add("hr_employee_kanban", {
-    ...kanbanView,
+const employee_kanban = registry.category("views").get("hr_employee_kanban");
+registry.category("views").add("hr_presence_employee_kanban", {
+    ...employee_kanban,
     Controller: EmployeeKanbanController,
 });
