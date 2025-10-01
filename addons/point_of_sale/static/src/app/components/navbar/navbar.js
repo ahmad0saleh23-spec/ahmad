@@ -146,6 +146,7 @@ export class Navbar extends Component {
     }
 
     openCustomerDisplay() {
+<<<<<<< 1be4d6c9a213611048df37545db42bf545c0d10e
         if (this.ui.isSmall) {
             this.dialog.add(QrCodeCustomerDisplay, {
                 customerDisplayURL: `${this.pos.config._base_url}${this.customerDisplayPath}`,
@@ -154,6 +155,40 @@ export class Navbar extends Component {
         }
         window.open(this.customerDisplayPath, "newWindow", "width=800,height=600,left=200,top=200");
         this.notification.add(_t("PoS Customer Display opened in a new window"));
+||||||| 2c0c26e6cc61f70c91617617ef77f23cfaa1dde6
+        const getDeviceUuid = () => {
+            if (!localStorage.getItem("device_uuid")) {
+                localStorage.setItem("device_uuid", uuidv4());
+            }
+            return localStorage.getItem("device_uuid");
+        };
+        const customer_display_url = `/pos_customer_display/${
+            this.pos.config.id
+        }/${getDeviceUuid()}`;
+
+        if (this.ui.isSmall) {
+            this.dialog.add(QrCodeCustomerDisplay, {
+                customerDisplayURL: `${this.pos.config._base_url}${customer_display_url}`,
+            });
+            return;
+        }
+        window.open(customer_display_url, "newWindow", "width=800,height=600,left=200,top=200");
+        this.notification.add(_t("PoS Customer Display opened in a new window"));
+=======
+        const getDeviceUuid = () => {
+            if (!localStorage.getItem("device_uuid")) {
+                localStorage.setItem("device_uuid", uuidv4());
+            }
+            return localStorage.getItem("device_uuid");
+        };
+        const customer_display_url = `/pos_customer_display/${
+            this.pos.config.id
+        }/${getDeviceUuid()}`;
+
+        this.dialog.add(QrCodeCustomerDisplay, {
+            customerDisplayURL: `${this.pos.session._base_url}${customer_display_url}`,
+        });
+>>>>>>> 27bc46ed4e49b3f9f5ae79797d6f75e414cbf637
     }
 
     get showCreateProductButton() {
