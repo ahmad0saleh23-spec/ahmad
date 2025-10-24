@@ -46,6 +46,7 @@ import { CustomizeTranslationTabPlugin } from "./plugins/translation_tab/customi
 import { Plugin } from "@html_editor/plugin";
 import { revertPreview } from "@html_builder/core/utils";
 import { rpc } from "@web/core/network/rpc";
+import { redirect } from "@web/core/utils/urls";
 
 const TRANSLATION_PLUGINS = [
     BuilderOptionsTranslationPlugin,
@@ -160,14 +161,45 @@ export class WebsiteBuilder extends Component {
     }
 
     async save() {
+        const hasTimedOut = this.editor.shared.operation.hasTimedOut();
+        if (hasTimedOut) {
+            const shouldContinue = await new Promise((resolve) => {
+                let handled = false;
+                const finalize = (value) => {
+                    if (!handled) {
+                        handled = true;
+                        resolve(value);
+                    }
+                };
+                this.dialog.add(ConfirmationDialog, {
+                    title: _t("Corrupted content"),
+                    body: _t(
+                        "This page may be corrupted if you save these changes. Are you sure you want to continue?"
+                    ),
+                    confirmLabel: _t("Save anyway"),
+                    confirmClass: "btn-danger",
+                    confirm: () => finalize(true),
+                    cancel: () => finalize(false),
+                    dismiss: () => finalize(false),
+                });
+            });
+            if (!shouldContinue) {
+                return;
+            }
+        }
+
         // TODO: handle the urgent save and the fail of the save operation
         await this.editor.shared.operation.next(
             async () => {
                 await this.editor.shared.savePlugin.save();
                 this.props.builderProps.closeEditor();
             },
-            { withLoadingEffect: false }
+            { withLoadingEffect: false, canTimeout: false }
         );
+        if (hasTimedOut) {
+            const currentUrl = new URL(window.location.href);
+            redirect(`/@${currentUrl.pathname}`);
+        }
     }
 
     get builderProps() {
