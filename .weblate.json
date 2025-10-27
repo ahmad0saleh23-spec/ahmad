@@ -2727,6 +2727,12 @@
                 "language_regex": "^(sk)$"
             },
             {
+                "name": "l10n_sk_reports",
+                "filemask": "addons/l10n_sk_reports/i18n/*.po",
+                "new_base": "addons/l10n_sk_reports/i18n/l10n_sk_reports.pot",
+                "language_regex": "^(sk)$"
+            },
+            {
                 "name": "l10n_sn",
                 "filemask": "addons/l10n_sn/i18n/*.po",
                 "new_base": "addons/l10n_sn/i18n/l10n_sn.pot",
