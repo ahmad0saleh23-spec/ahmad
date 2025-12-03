@@ -81,7 +81,7 @@ class HrLeaveGenerateMultiWizard(models.TransientModel):
         self.ensure_one()
         employees = self.employee_ids or self.env['hr.employee'].search(self._get_employee_domain())
 
-        tz = ZoneInfo(self.company_id.resource_calendar_id.tz or self.env.user.tz or 'UTC')
+        tz = ZoneInfo(self.company_id.tz or self.env.user.tz or 'UTC')
         if self.leave_type_request_unit == 'hour':
             date_from_tz = (datetime.combine(self.date_from, datetime.min.time(), tzinfo=tz) + timedelta(hours=self.hour_from)).astimezone(UTC).replace(tzinfo=None)
             date_to_tz = (datetime.combine(self.date_to, datetime.min.time(), tzinfo=tz) + timedelta(hours=self.hour_to)).astimezone(UTC).replace(tzinfo=None)
