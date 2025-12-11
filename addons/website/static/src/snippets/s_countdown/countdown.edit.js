@@ -3,13 +3,26 @@ import { registry } from "@web/core/registry";
 
 const CountdownEdit = (I) =>
     class extends I {
+        dynamicContent = {
+            ...super.dynamicContent,
+            ".countdown_metrics": {
+                // focus is needed here so we can listen to keydown events
+                "t-on-click": (ev) => {
+                    ev.currentTarget.focus();
+                },
+                "t-on-keydown": (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                },
+            },
+        };
         setup() {
             this.websiteEditService = this.services.website_edit;
             super.setup();
             this.websiteEditService.callShared("builderOverlay", "refreshOverlays");
         }
         destroy() {
-            this.enableIsCurrentStepModifiedWarning();
+            this.enableIsCurrentStepModifiedWarning?.();
         }
         render() {
             const selectedNodes = this.websiteEditService.callShared(
@@ -22,7 +35,7 @@ const CountdownEdit = (I) =>
                 "history",
                 "disableIsCurrentStepModifiedWarning"
             );
-            if (selectedNodes.some((node) => this.el.contains(node))) {
+            if (selectedNodes?.some((node) => this.el.contains(node))) {
                 // do not ignore the mutations if the countdown element is
                 // selected as then history might become inconsistent if we
                 // modify some countdown elements
@@ -33,7 +46,7 @@ const CountdownEdit = (I) =>
                     "ignoreDOMMutations",
                     super.render.bind(this)
                 );
-                this.enableIsCurrentStepModifiedWarning();
+                this.enableIsCurrentStepModifiedWarning?.();
             }
         }
         get shouldHideCountdown() {
