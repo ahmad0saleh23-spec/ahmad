@@ -151,11 +151,27 @@ class TestChannelRTC(MailCommon, HttpCase):
             [
                 # update of last interest (message_post) (not asserted below)
                 (self.cr.dbname, "discuss.channel", channel.id),
+<<<<<<< 732cef26c604e2f516e99c1acdfaa63fbfdccccb
                 # update new message separator (message_post) (not asserted below)
                 (self.cr.dbname, "res.partner", self.user_employee.partner_id.id),
                 # message_post "started a live conference" (not asserted below)
                 (self.cr.dbname, "discuss.channel", channel.id),
                 # update new session, update call history
+||||||| 765caa2c9712691cf6fde55ccde7b0f6ba55f1d7
+                # message_post "started a live conference" (not asserted below)
+                (self.cr.dbname, "discuss.channel", channel.id),
+                # update new message separator
+                (self.cr.dbname, "res.partner", self.user_employee.partner_id.id),
+                # update of last interest (not asserted below)
+                (self.cr.dbname, "discuss.channel", channel.id),
+                # update call history (not asserted below)
+=======
+                # update new message separator
+                (self.cr.dbname, "res.partner", self.user_employee.partner_id.id),
+                # message_post "started a live conference" (not asserted below)
+                (self.cr.dbname, "discuss.channel", channel.id),
+                # update call history (not asserted below)
+>>>>>>> 11407bf20b17715365f6a4393e445601eb3d457e
                 (self.cr.dbname, "discuss.channel", channel.id),
                 # incoming invitation
                 (self.cr.dbname, "res.partner", test_user.partner_id.id),
@@ -260,7 +276,23 @@ class TestChannelRTC(MailCommon, HttpCase):
 
         with self.assertBus(
             [
+<<<<<<< 732cef26c604e2f516e99c1acdfaa63fbfdccccb
                 # update of last interest (not asserted below)
+||||||| 765caa2c9712691cf6fde55ccde7b0f6ba55f1d7
+                # update new session
+                (self.cr.dbname, "discuss.channel", channel.id),
+                # message_post "started a live conference" (not asserted below)
+                (self.cr.dbname, "discuss.channel", channel.id),
+                # update new message separator
+                (self.cr.dbname, "res.partner", self.user_employee.partner_id.id),
+                # update of last interest (not asserted below)
+=======
+                # update new session
+                (self.cr.dbname, "discuss.channel", channel.id),
+                # update new message separator
+                (self.cr.dbname, "res.partner", self.user_employee.partner_id.id),
+                # message_post "started a live conference" (not asserted below)
+>>>>>>> 11407bf20b17715365f6a4393e445601eb3d457e
                 (self.cr.dbname, "discuss.channel", channel.id),
                 # update new message separator (not asserted below)
                 (self.cr.dbname, "res.partner", self.user_employee.partner_id.id),
@@ -905,8 +937,6 @@ class TestChannelRTC(MailCommon, HttpCase):
                 (self.cr.dbname, "discuss.channel", channel.id),
                 # discuss.channel/joined
                 (self.cr.dbname, "res.partner", test_user.partner_id.id),
-                # mail.record/insert - discuss.channel (last_interest_dt)
-                (self.cr.dbname, "discuss.channel", channel.id),
                 # mail.record/insert - discuss.channel.member (message_unread_counter, new_message_separator, …)
                 (self.cr.dbname, "res.partner", self.user_employee.partner_id.id),
                 # discuss.channel/new_message
