@@ -285,7 +285,10 @@ class ResPartner(models.Model):
         'Share Partner', compute='_compute_partner_share', store=True,
         help="Either customer (not a user), either shared user. Indicated the current partner is a customer without "
              "access or with a limited access created for sharing data.")
-    contact_address = fields.Char(compute='_compute_contact_address', string='Complete Address')
+    address = fields.Char(compute='_compute_address', string="Complete Address")
+    address_without_company = fields.Char(compute='_compute_address', string="Complete Address (without company name)")
+    address_inline = fields.Char(compute='_compute_address', string="Complete Address inline")
+    address_inline_without_company = fields.Char(compute='_compute_address', string="Complete Address inline (without company name)")
 
     # technical field used for managing commercial fields
     commercial_partner_id: ResPartner = fields.Many2one(
@@ -484,9 +487,12 @@ class ResPartner(models.Model):
                 partner.type_address_label = _('Address')
 
     @api.depends(lambda self: self._display_address_depends())
-    def _compute_contact_address(self):
+    def _compute_address(self):
         for partner in self:
-            partner.contact_address = partner._display_address()
+            partner.address = partner._display_address()
+            partner.address_without_company = partner._display_address(without_company=True)
+            partner.address_inline = partner._display_address(separator=', ')
+            partner.address_inline_without_company = partner._display_address(without_company=True, separator=', ')
 
     def _compute_get_ids(self):
         for partner in self:
@@ -1034,7 +1040,7 @@ class ResPartner(models.Model):
                 if partner.env.context.get('show_email') and partner.email:
                     name = f"{name} <{partner.email}>"
                 if partner.env.context.get('show_address'):
-                    name = name + "\n" + partner._display_address(without_company=True)
+                    name = name + "\n" + partner.address_without_company
 
                 if partner.env.context.get('show_vat') and partner.vat:
                     if partner.env.context.get('show_address'):
@@ -1170,7 +1176,7 @@ class ResPartner(models.Model):
             address_format = '%(parent_name)s\n' + address_format
         return address_format, args
 
-    def _display_address(self, without_company=False):
+    def _display_address(self, without_company=False, separator='\n'):
         '''
         The purpose of this function is to build and return an address formatted accordingly to the
         standards of the country where it belongs.
@@ -1181,7 +1187,8 @@ class ResPartner(models.Model):
         :rtype: string
         '''
         address_format, args = self._prepare_display_address(without_company)
-        return address_format % args
+        address = address_format % args
+        return separator.join(filter(None, map(str.strip, address.splitlines())))
 
     def _display_address_depends(self):
         # field dependencies of method _display_address()

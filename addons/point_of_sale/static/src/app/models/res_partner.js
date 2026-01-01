@@ -12,7 +12,7 @@ export class ResPartner extends Base {
             "email",
             "vat",
             "parent_name",
-            "pos_contact_address",
+            "address_without_company",
         ];
         return fields
             .map((field) => {
