@@ -8,15 +8,23 @@ patch(DevicesSynchronisation.prototype, {
             return result;
         }
         // Verify if there is only 1 order by table.
+        // Group orders by table_id or self_ordering_table_id (prefer table_id if both exist)
+        // This allows self-orders to merge with regular orders on the same table
         const orderByTableId = this.models["pos.order"].reduce((acc, order) => {
             // Floating order doesn't need to be verified.
-            if (!order.finalized && order.table_id?.id) {
-                acc[order.table_id.id] = acc[order.table_id.id] || [];
-                acc[order.table_id.id].push(order);
+            if (!order.finalized) {
+                // Get table ID from either table_id or self_ordering_table_id
+                // Prefer table_id if both exist (table_id takes precedence)
+                const tableId = order.table_id?.id || order.self_ordering_table_id?.id;
+                if (tableId) {
+                    acc[tableId] = acc[tableId] || [];
+                    acc[tableId].push(order);
+                }
             }
             return acc;
         }, {});
 
+        // debugger;
         for (const orders of Object.values(orderByTableId)) {
             if (orders.length > 1) {
                 // The only way to get here is if there is several waiters on the same table.
@@ -34,7 +42,10 @@ patch(DevicesSynchronisation.prototype, {
                     continue;
                 }
 
-                const uniqOrder = syncedOrder.pop();
+                const uniqOrder = syncedOrder.shift();
+                if (!uniqOrder) {
+                    continue;
+                }
                 for (const order of [...localOrders, ...syncedOrder]) {
                     const linesIds = order.lines.map((line) => line.id);
                     for (const id of linesIds) {
