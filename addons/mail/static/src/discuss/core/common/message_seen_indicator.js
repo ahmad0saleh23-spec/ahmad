@@ -42,7 +42,13 @@ export class MessageSeenIndicator extends Component {
 
     get summary() {
         if (this.props.message.hasEveryoneSeen) {
+<<<<<<< 75df201abb3ab066dfee52c51bb2c23a7fe6a234:addons/mail/static/src/discuss/core/common/message_seen_indicator.js
             if (this.props.thread.channel_member_ids.length === 2) {
+||||||| 7c443175f563b9b12a7b8f638524f7f625962dc2:addons/mail/static/src/core/common/message_seen_indicator.js
+            if (this.props.thread.channelMembers.length === 2) {
+=======
+            if (this.props.thread.correspondent && this.props.thread.channelMembers.length === 2) {
+>>>>>>> 304f89470a45793bcddd669cc0221ed39b09266e:addons/mail/static/src/core/common/message_seen_indicator.js
                 return _t("Seen by %(user)s", { user: this.props.thread.correspondent.name });
             }
             return _t("Seen by everyone");

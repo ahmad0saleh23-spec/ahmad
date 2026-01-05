@@ -382,7 +382,75 @@ export class Thread extends Record {
     }
 
     get displayName() {
+<<<<<<< 75df201abb3ab066dfee52c51bb2c23a7fe6a234
         return this.display_name;
+||||||| 7c443175f563b9b12a7b8f638524f7f625962dc2
+        if (this.supportsCustomChannelName && this.custom_channel_name) {
+            return this.custom_channel_name;
+        }
+        if (this.channel_type === "chat" && this.correspondent) {
+            return this.correspondent.persona.name;
+        }
+        if (this.channel_type === "group" && !this.name) {
+            return formatList(
+                this.channelMembers.map((channelMember) => channelMember.persona.name)
+            );
+        }
+        return this.name;
+    }
+
+    get correspondents() {
+        return this.channelMembers.filter(({ persona }) => persona?.notEq(this.store.self));
+    }
+
+    computeCorrespondent() {
+        if (this.channel_type === "channel") {
+            return undefined;
+        }
+        const correspondents = this.correspondents;
+        if (correspondents.length === 1) {
+            // 2 members chat.
+            return correspondents[0];
+        }
+        if (correspondents.length === 0 && this.channelMembers.length === 1) {
+            // Self-chat.
+            return this.channelMembers[0];
+        }
+        return undefined;
+=======
+        if (this.supportsCustomChannelName && this.custom_channel_name) {
+            return this.custom_channel_name;
+        }
+        if (this.channel_type === "chat" && this.correspondent) {
+            return this.correspondent.persona.name;
+        }
+        if (this.channel_type === "group" && !this.name) {
+            return formatList(
+                this.channelMembers.map((channelMember) => channelMember.persona.name)
+            );
+        }
+        return this.name;
+    }
+
+    get correspondents() {
+        return this.channelMembers.filter(({ persona }) => persona?.notEq(this.store.self));
+    }
+
+    computeCorrespondent() {
+        if (["channel", "group"].includes(this.channel_type)) {
+            return undefined;
+        }
+        const correspondents = this.correspondents;
+        if (correspondents.length === 1) {
+            // 2 members chat.
+            return correspondents[0];
+        }
+        if (correspondents.length === 0 && this.channelMembers.length === 1) {
+            // Self-chat.
+            return this.channelMembers[0];
+        }
+        return undefined;
+>>>>>>> 304f89470a45793bcddd669cc0221ed39b09266e
     }
 
     computeIsDisplayed() {
