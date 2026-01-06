@@ -2,9 +2,10 @@
 
 from odoo.addons.product.tests.common import ProductVariantsCommon
 from odoo.addons.sale.tests.common import TestSaleCommon
+from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 
 
-class TestSaleStockCommon(TestSaleCommon, ProductVariantsCommon):
+class TestSaleStockCommon(TestStockValuationCommon, TestSaleCommon, ProductVariantsCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -20,3 +21,4 @@ class TestSaleStockCommon(TestSaleCommon, ProductVariantsCommon):
         })
         delivery_route_3.rule_ids[1].write({'action': 'pull'})
         delivery_route_3.rule_ids[2].write({'action': 'pull'})
+        cls.account_income = cls.company.income_account_id
