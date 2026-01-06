@@ -404,6 +404,22 @@ export class Thread extends Record {
         );
     }
 
+<<<<<<< ffd894249961dee7991adde703f810c996d71cf3
+||||||| 8688f5a2f1af1c2bdcdc513d9c1e5da76f0fe9fd
+    get hasMemberList() {
+        return ["channel", "group"].includes(this.type);
+    }
+
+=======
+    get canPostMessage() {
+        return this.hasWriteAccess || (this.hasReadAccess && this.canPostOnReadonly);
+    }
+
+    get hasMemberList() {
+        return ["channel", "group"].includes(this.type);
+    }
+
+>>>>>>> c9dbffe275eabaf5f5ba29694f6a8988292df045
     get hasAttachmentPanel() {
         return this.model === "discuss.channel";
     }
