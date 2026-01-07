@@ -14,6 +14,7 @@ const discussChannelPatch = {
                 return this.channel_type === "livechat" ? this.store.discuss : null;
             },
         });
+        this.country_id = fields.One("res.country");
         this.livechat_expertise_ids = fields.Many("im_livechat.expertise");
         /** @type {"in_progress"|"waiting"|"need_help"|undefined} */
         this.livechat_status = fields.Attr(undefined, {
@@ -62,6 +63,13 @@ const discussChannelPatch = {
                 this.self_member_id) ||
             super.autoOpenChatWindowOnNewMessage
         );
+    },
+
+    get inChathubOnNewMessage() {
+        if (this.channel?.channel_type === "livechat") {
+            return Boolean(this.channel.self_member_id);
+        }
+        return super.inChathubOnNewMessage;
     },
 
     get livechatStatusLabel() {
