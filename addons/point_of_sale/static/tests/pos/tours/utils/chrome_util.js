@@ -146,7 +146,7 @@ export function createFloatingOrder() {
     return { trigger: ".pos-leftheader .list-plus-btn", run: "click" };
 }
 
-function _hasFloatingOrder(name, yes) {
+function _hasFloatingOrder(name, yes, click) {
     const negateIfNecessary = (trigger) => (yes ? trigger : negate(trigger));
     return [
         {
@@ -154,6 +154,7 @@ function _hasFloatingOrder(name, yes) {
             trigger: negateIfNecessary(
                 `.pos-topheader .floating-order-container:contains('${name}')`
             ),
+            run: click ? "click" : undefined,
         },
         {
             isActive: ["mobile"],
@@ -165,6 +166,7 @@ function _hasFloatingOrder(name, yes) {
             trigger: negateIfNecessary(
                 `.modal-header:contains(Choose an order) ~ .modal-body .floating-order-container:contains('${name}')`
             ),
+            run: click ? "click" : undefined,
         },
         {
             isActive: ["mobile"],
@@ -177,9 +179,11 @@ function _hasFloatingOrder(name, yes) {
 export function hasFloatingOrder(name) {
     return _hasFloatingOrder(name, true);
 }
-
 export function noFloatingOrder(name) {
     return _hasFloatingOrder(name, false);
+}
+export function clickFloatingOrder(name) {
+    return _hasFloatingOrder(name, true, true);
 }
 export function clickOrders() {
     return { trigger: ".pos-leftheader .orders-button", run: "click" };

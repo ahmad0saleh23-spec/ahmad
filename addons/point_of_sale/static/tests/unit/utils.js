@@ -106,3 +106,11 @@ export const patchDialogComponent = (component) => {
 export const expectFormattedPrice = (value, expected) => {
     expect(value).toBe(expected.replaceAll(" ", "\u00a0"));
 };
+
+export const createPaymentLine = (store, order, paymentMethod, data = {}) =>
+    store.models["pos.payment"].create({
+        amount: 10,
+        payment_method_id: paymentMethod.id,
+        pos_order_id: order.id,
+        ...data,
+    });
