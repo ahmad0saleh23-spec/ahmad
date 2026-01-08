@@ -1295,6 +1295,33 @@ class ResUsers(models.Model):
         """ If an MFA method is enabled, returns the URL for its second step. """
         return
 
+    # Access tokens API
+    # -----------------
+    # Only administrator can manage access tokens.
+    # It is the role of business logic to verify access rights or other
+    # permissions on the record before calling these methods.
+
+    @api.model
+    def _grant_access_token(self, record, scope, *, expiration=None, owner=None, raw_value=None):
+        if not self.env.is_admin():
+            raise AccessError(_("Only administrators can grant access tokens."))
+        return self.env['ir.access.token'].sudo()._grant(record, scope, expiration=expiration, owner=owner, raw_value=raw_value)
+
+    @api.model
+    def _use_access_token(self, token, scope):
+        return self.env['ir.access.token'].sudo()._use(token, scope)
+
+    @api.model
+    def _revoke_access_token(self, record, scope, *, owner=None):
+        if not self.env.is_admin():
+            raise AccessError(_("Only administrators can revoke access tokens."))
+        return self.env['ir.access.token'].sudo()._revoke(record, scope, owner=owner)
+
+    @api.model
+    def _retrieve_access_token(self, record, scope, *, owner=None):
+        if not self.env.is_admin():
+            raise AccessError(_("Only administrators can retrieve access tokens."))
+        return self.env['ir.access.token'].sudo()._retrieve(record, scope, owner=owner)
 
 ResUsersPatchedInTest = ResUsers
 
