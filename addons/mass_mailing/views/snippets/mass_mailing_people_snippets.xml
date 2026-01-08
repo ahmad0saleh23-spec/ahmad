@@ -278,6 +278,58 @@
     </blockquote>
 </template>
 
+<template id="s_blog_post_card" name="Blog Post">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col o_cc3 py-5">
+                    <img src="/html_editor/image_shape/mass_mailing.s_company_team_default_image_2/html_builder/geometric_round/geo_round_circle.svg" data-original-src="/web/image/mass_mailing.s_company_team_default_image_2" style="padding: 0px;" class="img img-fluid o_editable_media mx-auto" data-shape="html_builder/geometric_round/geo_round_circle" data-file-name="team_member_2-circle.svg" data-original-mimetype="image/png"/>
+                    <p style="text-align: center;">Julian Thorne</p>
+                    <p style="text-align: center;">Head of Design</p>
+                </div>
+                <div class="col py-5">
+                    <p>New Blog post</p>
+                    <h1>The Joy of Coming Home</h1>
+                    <p>A love letter to the space you call your own.</p>
+                    <a href="#" class="btn btn-link">Read Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_customer_quote" name="Customer Quote">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <span class="fa fa-quote-right fa-5x" contenteditable="false"/>
+        <p>"This company transformed our business. Their solutions are innovative and reliable"</p>
+        <img src="/html_editor/image_shape/mass_mailing.s_company_team_default_image_3/html_builder/geometric_round/geo_round_circle.svg"
+            class="img img-fluid o_editable_media mx-auto" data-shape="html_builder/geometric_round/geo_round_circle" data-file-name="team_member_1-circle.svg" data-shape-colors=";;;;" data-format-mimetype="image/png"/>
+        <strong>Jane DOE</strong>
+        <p>CEO of MyCompany</p>
+    </section>
+</template>
+
+<!-- TODO JBN: Similar to `s_blockquote` -->
+<template id="s_customer_quote_minimalist" name="Customer Quote Minimalist">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <blockquote>
+            There is a certain magic in a room that just feels right. It's that effortless click when a sleek silhouette meets a soft, lived-in texture, turning a house into a haven that truly moves you...
+        </blockquote>
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <img src="/html_editor/image_shape/mass_mailing.s_company_team_default_image_1/html_builder/geometric_round/geo_round_circle.svg"
+                        class="img img-fluid o_editable_media mx-auto" data-shape="html_builder/geometric_round/geo_round_circle" data-file-name="team_member_1-circle.svg" data-shape-colors=";;;;" data-format-mimetype="image/png"/>
+                </div>
+                <div class="col">
+                    <p><strong>John DOE</strong></p>
+                    <p t-out="datetime.datetime.now().strftime('%Y-%m-%d')"/>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
 <!-- Assets -->
 <record id="mass_mailing.s_company_team_000_scss" model="ir.asset">
     <field name="name">Company team 000 SCSS</field>

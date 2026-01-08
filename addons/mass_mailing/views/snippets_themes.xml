@@ -73,7 +73,9 @@
             <t t-snippet="mass_mailing.s_reviews_wall" string="Customer testimonials" group="people"/>
             <t t-snippet="mass_mailing.s_references" string="References" group="people"/>
             <t t-snippet="mass_mailing.s_blockquote" string="Blockquote" group="people"/>
-
+            <t t-snippet="mass_mailing.s_blog_post_card" string="People" group="people"/>
+            <t t-snippet="mass_mailing.s_customer_quote" string="Customer Quote" group="people"/>
+            <t t-snippet="mass_mailing.s_customer_quote_minimalist" string="Customer Quote Minimalist" group="people"/>
             <t t-snippet="mass_mailing.s_three_columns" string="Columns" group="columns"/>
             <t t-snippet="mass_mailing.s_color_blocks_2" string="Big Boxes" group="columns"/>
             <t t-snippet="mass_mailing.s_media_list" string="Media List" group="columns"/>
