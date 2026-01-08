@@ -69,4 +69,140 @@
         </div>
     </section>
 </template>
+
+<template id="mass_mailing.s_mailing_list_advertisement" name="Mailing List">
+    <section class="o_mail_snippet_general pt16 pb16" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <img src="/html_editor/shape/mass_mailing/s_newsletter_benefits_popup.svg" class="img img-fluid mx-auto" alt=""/>
+                </div>
+                <div class="col">
+                    <h2>Stay Ahead with weekly insights &amp; updates</h2>
+                    <p>Join our mailing list to receive carefully curated resources, tips, and updates straight to your inbox.</p>
+                    <p><i class="fa fa-check text-o-color-1" role="img"/>&#160;&#160;Curated Industry Insights</p>
+                    <p><i class="fa fa-check text-o-color-1" role="img"/>&#160;&#160;Expert Tips &amp; How-Tos</p>
+                    <p><i class="fa fa-check text-o-color-1" role="img"/>&#160;&#160;Guides &amp; Resources</p>
+                    <a href="#" class="btn btn-primary">Subscribe</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="mass_mailing.s_content_card_1" name="Content card">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h1>Unveil Our Exclusive Collections</h1>
+                </div>
+                <div class="col-12">
+                    <p>Write one or two paragraphs describing your product or services. To be successful, your content needs to be useful to your readers.</p>
+                </div>
+                <div class="col-12">
+                    <img src="/mass_mailing/static/src/img/snippets_demo/shop_category_1.webp" class="w-100"/>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="mass_mailing.s_content_card_2" name="Content card">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <img src="/mass_mailing/static/src/img/snippets_demo/s_bento_grid_default_image_4.jpg" class="w-100"/>
+            <div class="row">
+                <h1>The Innovation Behind Our Product</h1>
+                <p class="text-center">Write one or two paragraphs describing your product or services. To be successful, your content needs to be useful to your readers.</p>
+                <p>Start with the customer - find out what they want and give it to them.</p>
+                <p><a href="#" class="btn btn-primary">Learn More</a></p>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="mass_mailing.s_content_card_3" name="Content card">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h1>Timeless Design</h1>
+                    <img src="/mass_mailing/static/src/img/snippets_demo/s_bento_grid_default_image_2.webp" class="w-100"/>
+                    <p>Experience the perfect harmony of form and function. Each piece is meticulously designed with <strong>premium materials</strong>, ensuring that your interior reflects a sophisticated yet inviting atmosphere.</p>
+                    <a href="#" class="btn btn-primary">Shop now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="mass_mailing.s_content_card_4" name="Content card">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h2>A Breath of Fresh Air</h2>
+                </div>
+                <div class="col-4">
+                    <img src="/html_editor/image_shape/mass_mailing.s_company_team_default_image_2/html_builder/geometric_round/geo_round_circle.svg" data-original-src="/web/image/mass_mailing.s_company_team_default_image_2" style="padding: 0px;" class="img img-fluid o_editable_media mx-auto" data-shape="html_builder/geometric_round/geo_round_circle" data-file-name="team_member_2-circle.svg" data-original-mimetype="image/png"/>
+                </div>
+                <div class="col-8">
+                    <p><strong>John DOE</strong></p>
+                    <p t-out="datetime.datetime.now().strftime('%Y-%m-%d')"/>
+                </div>
+                <div class="col-12">
+                    <img src="/mass_mailing/static/src/img/snippets_demo/shop_generic_1_lg.jpg" class="w-100"/>
+                </div>
+                <div class="col-12">
+                    <h3>A Breath of Fresh Air</h3>
+                    <p>Redefine your daily rituals with interiors that inspire. From the moment you walk through the door, our pieces evoke a sense of <strong>pure delight</strong>, turning every corner of your home into a sanctuary of happiness and ease.</p>
+                    <h3>Elegance That Inspires</h3>
+                    <p>Discover the thrill of a home that tryly reflects your soul. It's more tgan just decor; it's about creating a space so vibrant and curated that <strong>you'll beam with pride</strong> every time you step inside.</p>
+                    <a href="#" class="btn btn-primary">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="mass_mailing.s_content_card_5" name="Content card">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-6 pb48 oe_img_bg" style="background-image: url('/web/image/mass_mailing.s_picture_default_image');">
+                    <div class="o_we_bg_filter bg-black-50" contenteditable="false"></div>
+                    <h2>Key Milestone</h2>
+                    <p>Reaching new heights together</p>
+                </div>
+                <div class="col-6 pb48 oe_img_bg" style="background-image: url('/web/image/mass_mailing.s_masonry_block_default_image_1');">
+                    <div class="o_we_bg_filter bg-black-50" contenteditable="false"></div>
+                    <h2>Innovation Hub</h2>
+                    <p>Where ideas come to life</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="mass_mailing.s_content_card_6" name="Content card">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-6">
+                    <img class="img img-fluid mx-auto rounded"
+                        data-shape="html_builder/composite/composite_double_pill"
+                        data-file-name="s_shape_image_default_image.webp"
+                        data-format-mimetype="image/webp"
+                        src="/html_editor/image_shape/website.s_images_constellation_default_image_1/html_builder/composite/composite_double_pill.svg"/>
+                </div>
+                <div class="col-6">
+                    <h2>About our product line</h2>
+                    <p>Our product line offers a range of innovative solutions designed to meet your needs. Each product is crafted for quality and reliability.</p>
+                    <p>Enhance your experience with our user-focused designs, ensuring you get the best value.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
 </odoo>

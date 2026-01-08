@@ -68,6 +68,13 @@
             <t t-snippet="mass_mailing.s_text_image" group="images" string="Text - Image"/>
             <t t-snippet="mass_mailing.s_picture" group="images" string="Picture"/>
             <t t-snippet="mass_mailing.s_masonry_block" string="Masonry" group="images"/>
+            <t t-snippet="mass_mailing.s_mailing_list_advertisement" string="Mailing List" group="images"/>
+            <t t-snippet="mass_mailing.s_content_card_1" string="Content Card" group="images"/>
+            <t t-snippet="mass_mailing.s_content_card_2" string="Content Card" group="images"/>
+            <t t-snippet="mass_mailing.s_content_card_3" string="Content Card" group="images"/>
+            <t t-snippet="mass_mailing.s_content_card_4" string="Content Card" group="images"/>
+            <t t-snippet="mass_mailing.s_content_card_5" string="Content Card" group="images"/>
+            <t t-snippet="mass_mailing.s_content_card_6" string="Content Card" group="images"/>
 
             <t t-snippet="mass_mailing.s_title" string="Title" group="headings"/>
             <t t-snippet="mass_mailing.s_subtitle" string="Subtitle" group="headings"/>
