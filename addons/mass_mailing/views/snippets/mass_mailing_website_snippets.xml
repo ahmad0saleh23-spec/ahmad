@@ -1,0 +1,30 @@
+<odoo>
+<template id="s_centered_alert_info_cta_badge" name="Alert Info CTA Badge">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="alert alert-info">
+            <p><span class="fa fa-shopping-cart me-2"/>Huge holiday sale savings. Don't miss out. <a href="#">Shop Now</a></p>
+        </div>
+    </section>
+</template>
+
+<template id="s_section_mobile" name="Section Mobile">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-6">
+                    <img src="https://www.odoo.com/web/image/38874595-16ef5349/odoo-mobile.png" alt="Odoo Mobile" />
+                </div>
+                <div class="col-6">
+                    <p>Available for iOS and Android.</p>
+                    <a href="https://play.google.com/store/apps/details?id=com.odoo.mobile" target="_blank">
+                        <img src="https://download.odoocdn.com/digests/digest/static/src/img/google_play.png" alt="Google Play Store"/>
+                    </a>
+                    <a href="https://itunes.apple.com/us/app/odoo/id1272543640" target="_blank">
+                        <img src="https://download.odoocdn.com/digests/digest/static/src/img/app_store.png" alt="App Store"/>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+</odoo>
