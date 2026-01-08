@@ -36,6 +36,143 @@
     </section>
 </template>
 
+<template id="s_mail_block_header_logo_col" name="Menu">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-3">
+                    <p>month</p>
+                    <p>Year</p>
+                </div>
+                <div class="col-6">
+                    <div class="o_not_editable">
+                        <a t-att-href="(company_id.website) or '#'" style="text-decoration:none;float:none;" target="_blank">
+                            <img t-if="company_id.logo or user_id.company_id.logo" class="o_b64_image_to_save o_editable_media"
+                                t-att-src="image_data_uri(company_id.logo if company_id.logo else user_id.company_id.logo)" style="height:auto;max-width:100%;" />
+                        </a>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <span>Issue</span>
+                    <span>#42</span>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_mail_block_header_logo_and_button" name="Menu">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="o_not_editable">
+                        <a t-att-href="(company_id.website) or '#'" style="text-decoration:none;float:none;" target="_blank">
+                            <img t-if="company_id.logo or user_id.company_id.logo" class="o_b64_image_to_save o_editable_media"
+                                t-att-src="image_data_uri(company_id.logo if company_id.logo else user_id.company_id.logo)" style="height:auto;max-width:100%;" />
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <a href="/web/login" class="btn btn-primary btn-lg">
+                        <span class="fa fa-user me-2"/>My Account<span class="fa fa-chevron-right ms-2"/>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_mail_block_header_logo_and_menu_row" name="Menu">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="o_not_editable">
+                        <a t-att-href="(company_id.website) or '#'" style="text-decoration:none;float:none;" target="_blank">
+                            <img t-if="company_id.logo or user_id.company_id.logo" class="o_b64_image_to_save o_editable_media"
+                                t-att-src="image_data_uri(company_id.logo if company_id.logo else user_id.company_id.logo)" style="height:auto;max-width:100%;" />
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <a href="#">News</a>
+                <a href="#">Shop</a>
+                <a href="#">Contact US</a>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_mail_block_header_logo_and_menu_col" name="Menu">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="o_not_editable">
+                        <a t-att-href="(company_id.website) or '#'" style="text-decoration:none;float:none;" target="_blank">
+                            <img t-if="company_id.logo or user_id.company_id.logo" class="o_b64_image_to_save o_editable_media"
+                                t-att-src="image_data_uri(company_id.logo if company_id.logo else user_id.company_id.logo)" style="height:auto;max-width:100%;" />
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <a href="#">News</a>
+                    <a href="#">Shop</a>
+                    <a href="#">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_mail_block_header_menu" name="Menu">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <a href="#">News</a>
+                <a href="#">Shop</a>
+                <a href="#">Contact US</a>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_mail_block_header_name_and_menu" name="Menu">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h1 t-out="company_id.name"/>
+                </div>
+                <div class="col-md-9">
+                    <a href="#">News</a>
+                    <a href="#">Shop</a>
+                    <a href="#">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_mail_block_header_name_and_button" name="Menu">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h1 t-out="company_id.name"/>
+                </div>
+                <div class="col-md-9">
+                    <a href="/web/login" class="btn btn-primary btn-lg">
+                        <span class="fa fa-user me-2"/>My Account<span class="fa fa-chevron-right ms-2"/>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
 <template id="s_mail_block_header_menu">
     <section class="s_header_menu o_mail_snippet_general" data-name="Menu">
         <div class="container">

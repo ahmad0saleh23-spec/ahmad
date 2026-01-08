@@ -50,7 +50,14 @@
             <t t-snippet="mass_mailing.s_mail_block_header_social" string="Left Logo" group="headers"/>
             <t t-snippet="mass_mailing.s_mail_block_header_text_social" string="Left Text" group="headers"/>
             <t t-snippet="mass_mailing.s_mail_block_header_logo" string="Centered Logo" group="headers"/>
+            <t t-snippet="mass_mailing.s_mail_block_header_logo_col" string="Menu" group="headers"/>
             <t t-snippet="mass_mailing.s_mail_block_header_view" group="headers" string="View Online"/>
+            <t t-snippet="mass_mailing.s_mail_block_header_logo_and_button" string="Logo and Button" group="headers"/>
+            <t t-snippet="mass_mailing.s_mail_block_header_logo_and_menu_row" string="Logo and Menu (row)" group="headers"/>
+            <t t-snippet="mass_mailing.s_mail_block_header_logo_and_menu_col" string="Logo and Menu (col)" group="headers"/>
+            <t t-snippet="mass_mailing.s_mail_block_header_menu" string="Menu" group="headers"/>
+            <t t-snippet="mass_mailing.s_mail_block_header_name_and_menu" string="Name and Menu" group="headers"/>
+            <t t-snippet="mass_mailing.s_mail_block_header_name_and_button" string="Name and Button" group="headers"/>
 
             <t t-snippet="mass_mailing.s_mail_block_footer_social" string="Footer Center" group="footers"/>
             <t t-snippet="mass_mailing.s_mail_block_footer_social_left" string="Footer Left" group="footers"/>
