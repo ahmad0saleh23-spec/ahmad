@@ -91,7 +91,7 @@
             <t t-snippet="mass_mailing.s_numbers" string="Numbers" group="columns"/>
             <t t-snippet="mass_mailing.s_event" string="Event" group="columns"/>
             <t t-snippet="mass_mailing.s_product_list" string="Items" group="columns"/>
-            <t t-snippet="mass_mailing.s_features_grid" string="Features Grid" group="columns"/>
+            <t t-snippet="mass_mailing.s_features_showcase" string="Features Showcase" group="columns"/>
             <t t-snippet="mass_mailing.s_features_column" string="Features Column" group="columns"/>
             <t t-snippet="mass_mailing.s_membership_advertisement" string="Membership" group="columns"/>
             <t t-snippet="mass_mailing.s_comparisons" string="Comparisons" group="columns"/>

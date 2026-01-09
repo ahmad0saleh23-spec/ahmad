@@ -183,10 +183,7 @@
                             </div>
                         </div>
                         <div class="col-10 col-md-9 d-flex flex-column pe-0">
-                            <h6>Easy returns</h6>
-                            <p class="mb-0">
-                                <span class="o_small-fs"><font style="color: rgb(99, 99, 99);">Free 30-day returns with quick refunds or easy exchanges and no stress.</font></span>
-                            </p>
+                            <h6><strong>Easy returns</strong></h6>
                         </div>
                     </div>
                 </div>
@@ -204,10 +201,7 @@
                             </div>
                         </div>
                         <div class="col-10 col-md-9 d-flex flex-column pe-0">
-                            <h6>Free shipping</h6>
-                            <p class="mb-0">
-                                <span class="o_small-fs"><font style="color: rgb(99, 99, 99);">Enjoy fast, free shipping on all orders, no minimum, no hidden fees.</font></span>
-                            </p>
+                            <h6><strong>Free shipping</strong></h6>
                         </div>
                     </div>
                 </div>
@@ -225,10 +219,7 @@
                             </div>
                         </div>
                         <div class="col-10 col-md-9 d-flex flex-column pe-0">
-                            <h6>Secure payment</h6>
-                            <p class="mb-0">
-                                <span class="o_small-fs"><font style="color: rgb(99, 99, 99);">Your information is protected with encrypted checkout and trusted payment methods.</font></span>
-                            </p>
+                            <h6><strong>Secure payment</strong></h6>
                         </div>
                     </div>
                 </div>
@@ -242,15 +233,15 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-4 pt24 pb24 o_cc o_cc2 col-12" style="text-align: center;">
-                    <p><font style="font-size: 48px;">12</font></p>
+                    <p><strong><font style="font-size: 48px;">12</font></strong></p>
                     <p>Useful options</p>
                 </div>
                 <div class="col-md-4 pt24 pb24 o_cc o_cc4 col-12" style="text-align: center;">
-                    <p><font style="font-size: 48px; color: white;">45</font></p>
+                    <p><strong><font style="font-size: 48px; color: white;">45</font></strong></p>
                     <p><font style="color: white;">Beautiful snippets</font></p>
                 </div>
                 <div class="col-md-4 pt24 pb24 o_cc o_cc2 col-12" style="text-align: center;">
-                    <p><font style="font-size: 48px;">8</font></p>
+                    <p><strong><font style="font-size: 48px;">8</font></strong></p>
                     <p>Amazing pages</p>
                 </div>
             </div>
@@ -336,83 +327,31 @@
     </section>
 </template>
 
-<template id="s_features_grid" name="Features Grid">
-    <section class="s_mail_features_grid o_mail_snippet_general pt48 pb24" data-vxml="001">
+<template id="s_features_showcase">
+    <section class="o_mail_snippet_general" data-vxml="001">
         <div class="container">
             <div class="row">
-                <div class="col-md-6 o_cc col-12">
-                    <div class="container">
-                        <div class="row g-0">
-                            <div class="col-md-12 pb24 col-12">
-                                <h2>First list of Features</h2>
-                                <p>Add a great slogan.</p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
-                                <span class="fa fa-2x fa-font-awesome bg-primary o_editable_media" style="padding: 10px; border-radius: 50px !important;"></span>
-                            </div>
-                            <div class="col-md-10 pb16 px-0 col-12">
-                                <h3>Change Icons</h3>
-                                <p>Double click an icon to replace it with one of your choice.</p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
-                                <span class="fa fa-2x fa-files-o bg-primary o_editable_media" style="padding: 10px; border-radius: 50px !important;"></span>
-                            </div>
-                            <div class="col-md-10 pb16 px-0 col-12">
-                                <h3>Duplicate</h3>
-                                <p>Duplicate blocks and columns to add more features.</p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
-                                <span class="fa fa-2x fa-trash bg-primary o_editable_media" style="padding: 10px; border-radius: 50px !important;"></span>
-                            </div>
-                            <div class="col-md-10 pb16 px-0 col-12">
-                                <h3>Delete Blocks</h3>
-                                <p>Select and delete blocks to remove features.</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="col-12">
+                    <h1>Features showcase</h1>
                 </div>
-                <div class="col-md-6 o_cc">
-                    <div class="container">
-                        <div class="row g-0">
-                            <div class="col-md-12 pb24 col-12">
-                                <h2>Second list of Features</h2>
-                                <p>Add a great slogan.</p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
-                                <span class="fa fa-2x fa-magic bg-secondary o_editable_media" style="padding: 10px; border-radius: 3px !important; color: white;"></span>
-                            </div>
-                            <div class="col-md-10 pb16 px-0 col-12">
-                                <h3>Great Value</h3>
-                                <p>Turn every feature into a benefit for your reader.</p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
-                                <span class="fa fa-2x fa-eyedropper bg-secondary o_editable_media" style="padding: 10px; border-radius: 3px !important; color: white;"></span>
-                            </div>
-                            <div class="col-md-10 pb16 px-0 col-12">
-                                <h3>Edit Styles</h3>
-                                <p>You can edit colors and backgrounds to highlight features.</p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="ps-0 col-md-2 col-12 o_not_editable" style="text-align: center;">
-                                <span class="fa fa-2x fa-picture-o bg-secondary o_editable_media" style="padding: 10px; border-radius: 3px !important; color: white;"></span>
-                            </div>
-                            <div class="col-md-10 pb16 px-0 col-12">
-                                <h3>Sample Icons</h3>
-                                <p>All these icons are completely free for commercial use.</p>
-                            </div>
-                        </div>
-                    </div>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <span class="fa fa-star-o"/>
+                    <p>A features section highlights your product's key attributes, engaging visitors and boosting conversions.</p>
+                    <h3>Highlights Key Attributes</h3>
+                    <span class="fa fa-user-o"/>
+                    <p>A feature section allows you to clearly showcase the main benefits and unique aspects of your product.</p>
+                    <h3>Engages Visitors</h3>
+                    <span class="fa fa-heart-o"/>
+                    <p>It captures your visitors' attention and helps themn quickly understand the value of your product.</p>
+                    <h3>Boosts Conversions</h3>
+                    <p>Organizing and presenting key information effectively increases the likelihood of turning your visitors into customers.</p>
+                    <hr/>
+                    <a href="#" class="btn btn-primary">Discover all features</a>
+                </div>
+                <div class="col-6">
+                    <img src="/mass_mailing/static/src/img/snippets_demo/s_showcase.jpg" class="w-100"/>
                 </div>
             </div>
         </div>
