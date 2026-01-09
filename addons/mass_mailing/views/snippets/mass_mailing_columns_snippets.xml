@@ -358,6 +358,55 @@
     </section>
 </template>
 
+<template id="s_membership_advertisement">
+    <section class="o_mail_snippet_general">
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <img src="/mass_mailing/static/shapes/s_attributes_4.svg"/>
+                </div>
+                <div class="col">
+                    <h2>Award-winning collection</h2>
+                    <p>Each piece is more than just furniture; it's a recognized masterpiece of craftsmanship and style.</p>
+                    <a href="#">Learn More</a>
+                </div>
+                <div class="col">
+                    <!-- TODO: add image -->
+                </div>
+                <div class="col">
+                    <h2>Become a Member</h2>
+                    <p>Join our inner circle to enjoy exclusive privileges and turn every curated choice into a journey of refined inspiration.</p>
+                    <a href="#">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_features_column">
+    <section class="o_mail_snippet_general">
+        <div class="container">
+            <div class="row">
+                <div class="col-4">
+                    <span class="fa fa-envelope"/>
+                    <h2>Reliability</h2>
+                    <p>Consistent performance and uptime ensure efficient, reliable service with minimal interruptions and quick response times.</p>
+                </div>
+                <div class="col-4">
+                    <span class="fa fa-credit-card"/>
+                    <h2>Performance</h2>
+                    <p>Speed and efficiency ensure tasks are completed quickly and resources are used optimally, enhancing productivity and satisfaction.</p>
+                </div>
+                <div class="col-4">
+                    <span class="fa fa-flag"/>
+                    <h2>Scalability</h2>
+                    <p>Growth capability is a system's ability to scale and adapt, meeting increasing demands and evolving needs for long-term success.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
 <record id="mass_mailing.s_features_grid_000_scss" model="ir.asset">
     <field name="name">Features grid 000 SCSS</field>
     <field name="bundle">mass_mailing.assets_iframe_style</field>

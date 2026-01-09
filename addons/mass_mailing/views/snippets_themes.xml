@@ -98,6 +98,8 @@
             <t t-snippet="mass_mailing.s_event" string="Event" group="columns"/>
             <t t-snippet="mass_mailing.s_product_list" string="Items" group="columns"/>
             <t t-snippet="mass_mailing.s_features_grid" string="Features Grid" group="columns"/>
+            <t t-snippet="mass_mailing.s_features_column" string="Features Column" group="columns"/>
+            <t t-snippet="mass_mailing.s_membership_advertisement" string="Membership" group="columns"/>
 
             <t t-snippet="mass_mailing.s_comparisons" string="Comparisons" group="marketing"/>
             <t t-snippet="mass_mailing.s_showcase" string="Showcase" group="marketing"/>
