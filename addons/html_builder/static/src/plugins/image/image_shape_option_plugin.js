@@ -19,8 +19,11 @@ import {
 import { _t } from "@web/core/l10n/translation";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { getMimetype } from "@html_editor/utils/image";
+import { withSequence } from "@html_editor/utils/resource";
+import { deepCopy } from "@web/core/utils/objects";
 
 /**
+ * @typedef {((shapeGroups: Object) => void)[]} image_shape_groups_handlers
  * @typedef {((dataset: DOMStringMap) => string)[]} default_shape_handlers
  * @typedef {((
  *     svg: SVGElement,
@@ -73,6 +76,9 @@ export class ImageShapeOptionPlugin extends Plugin {
         process_image_warmup_handlers: this.processImageWarmup.bind(this),
         process_image_post_handlers: this.processImagePost.bind(this),
         hover_effect_allowed_predicates: (el) => this.canHaveHoverEffect(el),
+        image_shape_groups_handlers: withSequence(0, (shapeGroups) =>
+            Object.assign(shapeGroups, deepCopy(imageShapeDefinitions))
+        ),
     };
     setup() {
         this.shapeSvgTextCache = {};
@@ -395,7 +401,12 @@ export class ImageShapeOptionPlugin extends Plugin {
         return this.imageShapes[shape].togglableRatio;
     }
     getImageShapeGroups() {
-        return imageShapeDefinitions;
+        if (!this.imageShapeGroups) {
+            const shapeGroups = {};
+            this.dispatchTo("image_shape_groups_handlers", shapeGroups);
+            this.imageShapeGroups = shapeGroups;
+        }
+        return this.imageShapeGroups;
     }
     makeImageShapes() {
         const entries = Object.values(this.getImageShapeGroups())
