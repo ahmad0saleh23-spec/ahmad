@@ -8,6 +8,7 @@ import { CustomizeTab } from "@html_builder/sidebar/customize_tab";
 import { OptionsContainerWithSnippetVersionControl } from "./options/options_container";
 import { massMailingSnippetModelPatch } from "./snippet_model_patch";
 import { useService } from "@web/core/utils/hooks";
+import { EmbeddedComponentPlugin } from "@html_editor/others/embedded_component_plugin";
 
 class CustomizeTabWithSnippetVersionControl extends CustomizeTab {
     static components = {
@@ -64,7 +65,12 @@ export class MassMailingBuilder extends Component {
                   )
                 : []),
         ];
-        builderProps.Plugins = [...builderEditorPlugins, ...massMailingPlugins, ...optionalPlugins];
+        builderProps.Plugins = [
+            ...builderEditorPlugins,
+            ...massMailingPlugins,
+            ...optionalPlugins,
+            EmbeddedComponentPlugin,
+        ];
         return builderProps;
     }
 }

@@ -14,6 +14,7 @@ import { Deferred } from "@web/core/utils/concurrency";
 import { effect } from "@web/core/utils/reactive";
 import { useChildRef, useService } from "@web/core/utils/hooks";
 import { batched } from "@web/core/utils/timing";
+import { signatureInputEmbedding } from "@html_editor/others/embedded_components/backend/signature_input/signature_input";
 
 export class MassMailingHtmlField extends HtmlField {
     static template = "mass_mailing.HtmlField";
@@ -235,6 +236,11 @@ export class MassMailingHtmlField extends HtmlField {
         const config = super.getConfig();
         // All plugins for the html Builder are defined in MassMailingBuilder
         delete config.Plugins;
+        if (this.props.embeddedComponents) {
+            config.resources.embedded_components = [
+                signatureInputEmbedding
+            ];
+        }
         return {
             ...config,
             record: this.props.record,
@@ -390,7 +396,7 @@ export const massMailingHtmlField = {
             filterTemplates: options.filterTemplates,
             inlineField: options["inline_field"],
             migrateHTML: false,
-            embeddedComponents: false,
+            embeddedComponents: true,
             isCollaborative: false,
             sandboxedPreview: false,
             codeview: true,

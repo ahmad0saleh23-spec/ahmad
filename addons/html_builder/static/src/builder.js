@@ -171,6 +171,7 @@ export class Builder extends Component {
                         Component: InvisibleElementsPanel,
                         props: this.invisibleElementsPanelState,
                     }),
+                    embedded_components: this.props.config.resources.embedded_components || [],
                     unsplittable_node_predicates: (/** @type {Node} */ node) =>
                         node.querySelector?.("[data-oe-translation-source-sha]"),
                 },

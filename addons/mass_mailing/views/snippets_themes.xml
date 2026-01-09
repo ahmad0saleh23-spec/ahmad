@@ -108,6 +108,19 @@
             <t t-snippet="mass_mailing.s_link_list" string="Links List" group="text"/>
             <t t-snippet="mass_mailing.s_schedule" string="Schedule" group="text"/>
             <t t-snippet="mass_mailing.s_pricelist_boxed" string="Pricelist Boxed" group="text"/>
+            <t t-snippet="mass_mailing.s_text_describing_benefits" string="Benefits" group="text"/>
+            <t t-snippet="mass_mailing.s_text_with_side_title" string="Benefits" group="text"/>
+            <t t-snippet="mass_mailing.s_text_card" string="Text Card" group="text"/>
+            <t t-snippet="mass_mailing.s_text_need_help" string="Need help?" group="text"/>
+            <t t-snippet="mass_mailing.s_text_product_description" string="Product Description" group="text"/>
+            <t t-snippet="mass_mailing.s_text_product_showcase" string="Product Showcase" group="text"/>
+            <t t-snippet="mass_mailing.s_text_contact" string="Contact" group="text"/>
+            <t t-snippet="mass_mailing.s_text_signature" string="Signature" group="text"/>
+            <t t-snippet="mass_mailing.s_text_popular_links" string="Popular Links" group="text"/>
+            <t t-snippet="mass_mailing.s_text_left_cta" string="Popular Links" group="text"/>
+            <t t-snippet="mass_mailing.s_text_center_cta" string="Popular Links" group="text"/>
+            <t t-snippet="mass_mailing.s_text_cta_card" string="Popular Links" group="text"/>
+
 
             <t t-snippet="mass_mailing.s_centered_alert_info_cta_badge" string="CTA" group="website"/>
             <t t-snippet="mass_mailing.s_section_mobile" string="Section Mobile" group="website"/>
