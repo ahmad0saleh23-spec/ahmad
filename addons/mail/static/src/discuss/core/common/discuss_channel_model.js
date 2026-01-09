@@ -123,7 +123,8 @@ export class DiscussChannel extends Record {
         return (
             !this.isTransient &&
             this.typesAllowingCalls.includes(this.channel_type) &&
-            !this.correspondent?.persona.eq(this.store.odoobot)
+            !this.correspondent?.persona.eq(this.store.odoobot) &&
+            !this.is_readonly
         );
     }
     canHide = fields.Attr(false, {
@@ -142,6 +143,8 @@ export class DiscussChannel extends Record {
     channel_name_member_ids = fields.Many("discuss.channel.member");
     /** @type {"chat"|"channel"|"group"|"livechat"|"whatsapp"|"ai_chat"|"ai_composer"} */
     channel_type;
+    /** @type boolean */
+    is_readonly = fields.Attr(false);
     /** ⚠️ {@link AwaitChatHubInit} */
     chatWindow = fields.One("ChatWindow", {
         inverse: "channel",

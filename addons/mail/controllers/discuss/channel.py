@@ -81,6 +81,7 @@ class DiscussChannelWebclientController(WebclientController):
             resolve_channel = request.env["discuss.channel"]._create_channel(
                 params["name"],
                 params["group_id"],
+                params["readonly"],
             )
         if name == "/discuss/create_group":
             resolve_channel = request.env["discuss.channel"]._create_group(

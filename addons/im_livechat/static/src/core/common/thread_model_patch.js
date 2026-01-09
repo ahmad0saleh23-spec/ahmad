@@ -1,6 +1,7 @@
 import { fields } from "@mail/model/export";
 import { Thread } from "@mail/core/common/thread_model";
 
+import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { url } from "@web/core/utils/urls";
 
@@ -30,7 +31,17 @@ patch(Thread.prototype, {
         });
     },
     get composerHidden() {
-        return this.channel?.channel_type === "livechat" && this.livechat_end_dt;
+        if (this.channel?.channel_type === "livechat") {
+            return !!this.livechat_end_dt;
+        }
+        return super.composerHidden;
+    },
+
+    get composerHiddenText() {
+        if (this.channel?.channel_type === "livechat" && this.livechat_end_dt) {
+            return _t("This livechat conversation has ended.");
+        }
+        return super.composerHiddenText;
     },
 
     get transcriptUrl() {

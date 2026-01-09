@@ -122,6 +122,9 @@ patch(Thread.prototype, {
     },
 
     computeComposerDisabled() {
+        if (this.channel?.channel_type !== "livechat") {
+            return super.computeComposerDisabled(...arguments);
+        }
         if (this.channel?.chatbot?.forwarded && !this.livechat_end_dt) {
             return false;
         }
