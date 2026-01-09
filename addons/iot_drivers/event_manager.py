@@ -62,9 +62,17 @@ class EventManager:
         }
         send_to_controller({
             **event,
+<<<<<<< 1be4d6c9a213611048df37545db42bf545c0d10e
             'session_id': data.get('owner', ''),
             'iot_box_identifier': IOT_IDENTIFIER,
             **data,
+||||||| 2c0c26e6cc61f70c91617617ef77f23cfaa1dde6
+            'session_id': data.get('action_args', {}).get('session_id', ''),
+            'iot_box_identifier': helpers.get_identifier(),
+            **data,
+=======
+            'iot_box_identifier': helpers.get_identifier(),
+>>>>>>> 4cb0dcfaa3e6fbce13651755f9e33a227230f702
         })
         self.events.append(event)
         for session in self.sessions:
