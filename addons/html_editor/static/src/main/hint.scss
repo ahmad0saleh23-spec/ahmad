@@ -11,6 +11,15 @@
         opacity: 0.4;
         pointer-events: none;
         text-align: inherit;
+<<<<<<< 75df201abb3ab066dfee52c51bb2c23a7fe6a234
         width: calc(100% - var(--placeholder-left, 0));
+||||||| 4d5057c265c5670d52b87886739281284f3db08b
+        width: 100%;
+=======
+        width: 100%;
+        overflow: hidden;
+        text-wrap: nowrap;
+        text-overflow: ellipsis;
+>>>>>>> 2a151020acdcf3c12c89c232a861d6e992bc249f
     }
 }
