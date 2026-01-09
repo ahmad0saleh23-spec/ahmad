@@ -22,7 +22,7 @@ class PaymentTransaction(models.Model):
             tx["landing_route"] = "/shop/payment"
         return tx
 
-    def _get_transaction_status_message(self, order=None):
+    def _get_transaction_status_message(self, order=None, **_kwargs):
         """Override of `payment` to add a custom message when cart amount is different after payment
         in `website_sale`.
         :param sale.order order: The current cart.

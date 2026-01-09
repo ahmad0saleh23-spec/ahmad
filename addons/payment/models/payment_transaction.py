@@ -1278,7 +1278,7 @@ class PaymentTransaction(models.Model):
         """
         return self.filtered(lambda t: t.state != 'draft').sorted()[:1]
 
-    def _get_transaction_status_message(self, **_kwargs):
+    def _get_transaction_status_message(self, **kwargs):
         """ Get the status message relevant to the current transaction.
 
         :return: status message of the transaction.
