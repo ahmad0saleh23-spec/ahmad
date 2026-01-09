@@ -1,4 +1,12 @@
 <odoo>
+<template id="s_mail_block_header_view" name="View Online">
+    <section class="o_snippet_view_in_browser o_mail_snippet_general pt16 pb16" style="text-align: center; padding-left: 15px; padding-right: 15px;" data-name="View Online">
+        <p class="mb-0">
+            <a href="/view">View Online</a>
+        </p>
+    </section>
+</template>
+
 <template id="s_centered_alert_info_cta_badge" name="Alert Info CTA Badge">
     <section class="o_mail_snippet_general" data-vxml="001">
         <div class="alert alert-info">

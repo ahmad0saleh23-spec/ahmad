@@ -51,7 +51,6 @@
             <t t-snippet="mass_mailing.s_mail_block_header_text_social" string="Left Text" group="headers"/>
             <t t-snippet="mass_mailing.s_mail_block_header_logo" string="Centered Logo" group="headers"/>
             <t t-snippet="mass_mailing.s_mail_block_header_logo_col" string="Menu" group="headers"/>
-            <t t-snippet="mass_mailing.s_mail_block_header_view" group="headers" string="View Online"/>
             <t t-snippet="mass_mailing.s_mail_block_header_logo_and_button" string="Logo and Button" group="headers"/>
             <t t-snippet="mass_mailing.s_mail_block_header_logo_and_menu_row" string="Logo and Menu (row)" group="headers"/>
             <t t-snippet="mass_mailing.s_mail_block_header_logo_and_menu_col" string="Logo and Menu (col)" group="headers"/>
@@ -124,6 +123,7 @@
             <t t-snippet="mass_mailing.s_text_cta_card" string="Popular Links" group="text"/>
 
 
+            <t t-snippet="mass_mailing.s_mail_block_header_view" string="View Online" group="website"/>
             <t t-snippet="mass_mailing.s_centered_alert_info_cta_badge" string="CTA" group="website"/>
             <t t-snippet="mass_mailing.s_section_mobile" string="Section Mobile" group="website"/>
         </snippets>
@@ -159,14 +159,6 @@
                 </div>
             </div>
         </div>
-    </section>
-</template>
-
-<template id="s_mail_block_header_view" name="View Online">
-    <section class="o_snippet_view_in_browser o_mail_snippet_general pt16 pb16" style="text-align: center; padding-left: 15px; padding-right: 15px;" data-name="View Online">
-        <p class="mb-0">
-            <a href="/view">View Online</a>
-        </p>
     </section>
 </template>
 
