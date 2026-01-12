@@ -42,4 +42,11 @@ class HrSkillType(models.Model):
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
-        return [dict(vals, name=self.env._("%s (copy)", skill_type.name), color=0) for skill_type, vals in zip(self, vals_list)]
+        return [dict
+            (
+                vals, name=self.env._("%s (copy)", skill_type.name),
+                color=0,
+                skill_ids=[(0, 0, {'name': skill.name}) for skill in skill_type.skill_ids],
+            )
+            for skill_type, vals in zip(self, vals_list)
+        ]
