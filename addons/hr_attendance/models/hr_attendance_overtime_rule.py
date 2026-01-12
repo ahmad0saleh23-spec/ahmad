@@ -88,15 +88,7 @@ class HrAttendanceOvertimeRule(models.Model):
         ),
     )
 
-    timing_type = fields.Selection([
-        ('work_days', "On any working day"),
-        ('non_work_days', "On any non-working day"),
-        ('leave', "When employee is off"),
-        ('schedule', "Outside of a specific schedule"),
-        # ('employee', "Outside the employee's working schedule"),
-        # ('off_time', "When employee is off"),  # TODO in ..._holidays
-        # ('public_leave', "On a holiday"), ......
-    ], default='work_days')
+    timing_type = fields.Selection(selection=lambda self: self._get_timing_type_selection(), default='work_days')
     timing_start = fields.Float("From", default=0)
     timing_stop = fields.Float("To", default=24)
     expected_hours_from_contract = fields.Boolean(
@@ -140,6 +132,13 @@ class HrAttendanceOvertimeRule(models.Model):
         "Timing Stop is an hour of the day",
     )
 
+    def _get_timing_type_selection(self):
+        return [
+            ('work_days', "On any working day"),
+            ('non_work_days', "On any non-working day"),
+            ('schedule', "Outside of a specific schedule"),
+        ]
+
     # Quantity rule well defined
     @api.constrains('base_off', 'expected_hours', 'quantity_period')
     def _check_expected_hours(self):
@@ -178,6 +177,24 @@ class HrAttendanceOvertimeRule(models.Model):
         ret = _midnight(date) + relativedelta(hours=self.timing_stop)
         return _naive_utc(tz.localize(ret))
 
+    def _postprocess_overtime_intervals(self, overtime_intervals):
+        self.ensure_one()
+        if self.employer_tolerance:
+            overtime_intervals = Intervals((
+                    ot for ot in overtime_intervals
+                    if float_compare(_time_delta_hours(ot[1] - ot[0]), self.employer_tolerance, 5) < 1
+                ),
+                keep_distinct=True,
+            )
+        if self.employee_tolerance:
+            overtime_intervals = Intervals((
+                    ot for ot in overtime_intervals
+                    if float_compare(_time_delta_hours(ot[1] - ot[0]), -self.employee_tolerance, 5) < 1
+                ),
+                keep_distinct=True,
+            )
+        return overtime_intervals
+
     def _get1_timing_overtime_intervals(self, attendances, version_map):
         self.ensure_one()
         attendances.employee_id.ensure_one()
@@ -186,6 +203,7 @@ class HrAttendanceOvertimeRule(models.Model):
         employee = attendances.employee_id
         start_dt = min(attendances.mapped('check_in'))
         end_dt = max(attendances.mapped('check_out'))
+        overtime_intervals = Intervals(keep_distinct=True)
 
         if self.timing_type in ['work_days', 'non_work_days']:
             company = self.company_id or employee.company_id
@@ -233,24 +251,7 @@ class HrAttendanceOvertimeRule(models.Model):
                         )[resource.id]
                     )
                 overtime_intervals = Intervals(attendance_intervals, keep_distinct=True) - work_intervals
-            elif self.timing_type == 'leave':
-                # TODO: completely untested
-                leave_intervals = last_version.resource_calendar_id._leave_intervals_batch(
-                    utc.localize(start_dt),
-                    utc.localize(end_dt),
-                    resource,
-                    tz=tz,
-                )[resource.id]
-                overtime_intervals = Intervals(attendance_intervals, keep_distinct=True) & leave_intervals
-
-        if self.employer_tolerance:
-            overtime_intervals = Intervals((
-                    ot for ot in overtime_intervals
-                    if _time_delta_hours(ot[1] - ot[0]) >= self.employer_tolerance
-                ),
-                keep_distinct=True,
-            )
-        return overtime_intervals
+        return self._postprocess_overtime_intervals(overtime_intervals)
 
     @api.model
     def _get_periods(self):
@@ -464,7 +465,6 @@ class HrAttendanceOvertimeRule(models.Model):
         timing_type_set = set(timing_rule_by_timing_type.keys())
 
         intervals_by_timing_type = {
-            'leave': schedules_intervals_by_employee['leave'],
             'schedule': defaultdict(lambda: defaultdict(Intervals)),
             'work_days': defaultdict(),
             'non_work_days': defaultdict()
@@ -504,18 +504,18 @@ class HrAttendanceOvertimeRule(models.Model):
                 )
         return intervals_by_timing_type
 
-    def _get_all_overtime_intervals_for_timing_rule(self, min_check_in, max_check_out, attendances, schedules_intervals_by_employee):
+    def _fill_overtime_for_timing_rules(self, employees, intervals, attendances_intervals, overtime_by_employee_by_attendance):
+        if not intervals:
+            return
+        for employee in employees:
+            intersetion_interval_for_attendance = attendances_intervals[employee] & intervals[employee]
+            overtime_interval_list = defaultdict(list)
+            for (start, stop, attendance) in intersetion_interval_for_attendance:
+                overtime_interval_list[attendance].append((start, stop, self))
+            for attendance, attendance_intervals_list in overtime_interval_list.items():
+                overtime_by_employee_by_attendance[employee][attendance] |= Intervals(attendance_intervals_list)
 
-        def _fill_overtime(employees, rules, intervals, attendances_intervals):
-            if not intervals:
-                return
-            for employee in employees:
-                intersetion_interval_for_attendance = attendances_intervals[employee] & intervals[employee]
-                overtime_interval_list = defaultdict(list)
-                for (start, stop, attendance) in intersetion_interval_for_attendance:
-                    overtime_interval_list[attendance].append((start, stop, rules))
-                for attendance, attendance_intervals_list in overtime_interval_list.items():
-                    overtime_by_employee_by_attendance[employee][attendance] |= Intervals(attendance_intervals_list)
+    def _get_all_overtime_intervals_for_timing_rule(self, min_check_in, max_check_out, attendances, schedules_intervals_by_employee):
 
         def _build_day_rule_intervals(employees, rule, intervals):
             timing_intervals_by_employee = defaultdict(Intervals)
@@ -552,17 +552,14 @@ class HrAttendanceOvertimeRule(models.Model):
             for attendance in emp_attendance], keep_distinct=True)
 
         for timing_type, rules in self.grouped('timing_type').items():
-            if timing_type == 'leave':
-                _fill_overtime(employees, rules, intervals_by_timing_type['leave'], attendances_intervals_by_employee)
-
-            elif timing_type == 'schedule':
+            if timing_type == 'schedule':
                 for calendar, rules in rules.grouped('resource_calendar_id').items():
                     outside_calendar_intervals = intervals_by_timing_type['schedule'][calendar.id]
-                    _fill_overtime(employees, rules, outside_calendar_intervals, attendances_intervals_by_employee)
-            else:
+                    rules._fill_overtime_for_timing_rules(employees, outside_calendar_intervals, attendances_intervals_by_employee, overtime_by_employee_by_attendance)
+            elif timing_type in ['work_days', 'non_work_days']:
                 for rule in rules:
                     timing_intervals_by_employee = _build_day_rule_intervals(employees, rule, intervals_by_timing_type[timing_type])
-                    _fill_overtime(employees, rule, timing_intervals_by_employee, attendances_intervals_by_employee)
+                    rule._fill_overtime_for_timing_rules(employees, timing_intervals_by_employee, attendances_intervals_by_employee, overtime_by_employee_by_attendance)
         return overtime_by_employee_by_attendance
 
     def _get_overtime_intervals_by_employee_by_attendance(self, min_check_in, max_check_out, attendances, schedules_intervals_by_employee):  # TODO: TO REMOVE IN MASTER
@@ -816,7 +813,7 @@ class HrAttendanceOvertimeRule(models.Model):
         }
 
     def _compute_information_display(self):
-        timing_types = dict(self._fields['timing_type'].selection)
+        timing_types = dict(self._get_timing_type_selection())
         for rule in self:
             if rule.base_off == 'quantity':
                 if rule.expected_hours_from_contract:
