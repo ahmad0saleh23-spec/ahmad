@@ -11,6 +11,7 @@ import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { groupBy, sortBy } from "@web/core/utils/arrays";
 import { deepCopy } from "@web/core/utils/objects";
+import { encodeUrlSearchParams, decodeUrlSearchParams } from "@web/core/utils/urls";
 import { router } from "@web/core/browser/router";
 import { SearchArchParser } from "./search_arch_parser";
 import {
@@ -1166,12 +1167,12 @@ export class SearchModel extends EventBus {
 
     /**
      * Creates 1 "Shared" filter from URl encoded domain and context.
-     * @param {string} domain - JS domain
+     * @param {string} domain - JS domain encoded with encodeUrlSearchParams
      */
     _createUrlFilter(domain) {
         if (domain) {
             try {
-                const decodedDomain = decodeURIComponent(domain);
+                const decodedDomain = decodeUrlSearchParams(domain);
                 this.createNewFilters([
                     {
                         description: "Shared",
@@ -1192,7 +1193,7 @@ export class SearchModel extends EventBus {
      */
     _createUrlGroupBy(groupBys, orderBy) {
         try {
-            const decodedGroupBys = groupBys ? JSON.parse(decodeURIComponent(groupBys)) : [];
+            const decodedGroupBys = groupBys ? JSON.parse(decodeUrlSearchParams(groupBys)) : [];
             for (let field of decodedGroupBys) {
                 let intervalId = field.includes(":"); // eg. grouping on "dateorder:quarter"
                 if (intervalId) {
@@ -1215,7 +1216,7 @@ export class SearchModel extends EventBus {
         }
         try {
             if (orderBy) {
-                const parsedOrderBy = JSON.parse(decodeURIComponent(orderBy));
+                const parsedOrderBy = JSON.parse(decodeUrlSearchParams(orderBy));
                 this.orderByCount = parsedOrderBy.asc ? "Asc" : "Desc";
                 this.globalOrderBy = parsedOrderBy;
             }
@@ -1233,13 +1234,13 @@ export class SearchModel extends EventBus {
 
         const queryParts = [];
         if (domain && domain !== "[]") {
-            queryParts.push(`domain=${encodeURIComponent(domain)}`);
+            queryParts.push(`domain=${encodeUrlSearchParams(domain)}`);
         }
         if (groupBys && groupBys.length > 0) {
-            queryParts.push(`groupBys=${encodeURIComponent(JSON.stringify(groupBys))}`);
+            queryParts.push(`groupBys=${encodeUrlSearchParams(JSON.stringify(groupBys))}`);
         }
         if (orderBy && orderBy.length > 0) {
-            queryParts.push(`orderBy=${encodeURIComponent(JSON.stringify(orderBy))}`);
+            queryParts.push(`orderBy=${encodeUrlSearchParams(JSON.stringify(orderBy))}`);
         }
 
         return queryParts.length > 0 ? baseUrl + "?" + queryParts.join("&") : baseUrl;
