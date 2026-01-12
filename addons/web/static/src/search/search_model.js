@@ -8,8 +8,10 @@ import { rpcBus } from "@web/core/network/rpc";
 import { evaluateExpr } from "@web/core/py_js/py";
 import { domainFromTree } from "@web/core/tree_editor/domain_from_tree";
 import { user } from "@web/core/user";
+import { useService } from "@web/core/utils/hooks";
 import { groupBy, sortBy } from "@web/core/utils/arrays";
 import { deepCopy } from "@web/core/utils/objects";
+import { router } from "@web/core/browser/router";
 import { SearchArchParser } from "./search_arch_parser";
 import {
     constructDateDomain,
@@ -188,6 +190,8 @@ export class SearchModel extends EventBus {
         this.intervalOptions = getIntervalOptions();
         this.categoriesLoadId = 0;
         this.filtersLoadId = 0;
+
+        this.dialogService = useService("dialog");
     }
 
     /**
@@ -320,12 +324,6 @@ export class SearchModel extends EventBus {
             this._createGroupOfDynamicFilters(dynamicFilters);
         }
 
-        const defaultFavoriteId = this._createGroupOfFavorites(this.irFilters || []);
-        const activateFavorite = "activateFavorite" in config ? config.activateFavorite : true;
-
-        // activate default search items (populate this.query)
-        this._activateDefaultSearchItems(activateFavorite ? defaultFavoriteId : null);
-
         // prepare search panel sections
 
         /** @type Map<number,Section> */
@@ -349,6 +347,17 @@ export class SearchModel extends EventBus {
             if (Object.keys(searchPanelDefaults).length || this._shouldWaitForData(false)) {
                 await this.sectionsPromise;
             }
+        }
+
+        // Activate filters if necessary (from url or saved filters)
+        const useUrlFilters = router.current.domain || router.current.groupBys;
+        if (useUrlFilters) {
+            this._createUrlFilter(router.current.domain);
+            this._createUrlGroupBy(router.current.groupBys, router.current.orderBy);
+        } else {
+            const defaultFavoriteId = this._createGroupOfFavorites(this.irFilters || []);
+            const activateFavorite = "activateFavorite" in config ? config.activateFavorite : true;
+            this._activateDefaultSearchItems(activateFavorite ? defaultFavoriteId : null);
         }
 
         this.blockNotification = false;
@@ -1153,6 +1162,87 @@ export class SearchModel extends EventBus {
             definitionRecordName: definitions[0]?.record_name,
             definitions,
         }));
+    }
+
+    /**
+     * Creates 1 "Shared" filter from URl encoded domain and context.
+     * @param {string} domain - JS domain
+     */
+    _createUrlFilter(domain) {
+        if (domain) {
+            try {
+                const decodedDomain = decodeURIComponent(domain);
+                this.createNewFilters([
+                    {
+                        description: "Shared",
+                        domain: domain ? new Domain(decodedDomain).toString() : undefined,
+                        name: "sharredDomainFromUrl",
+                    },
+                ]);
+            } catch {
+                return; // Try to activate other url searchParam or default to base url
+            }
+        }
+    }
+
+    /**
+     * Recreates GroupBy (including sub items) filter from encoded parameters
+     * @param {Array<String>} groupBy - encoded list of fields to group by
+     * @param {Object} orderBy - encoded orderBy
+     */
+    _createUrlGroupBy(groupBys, orderBy) {
+        try {
+            const decodedGroupBys = groupBys ? JSON.parse(decodeURIComponent(groupBys)) : [];
+            for (let field of decodedGroupBys) {
+                let intervalId = field.includes(":"); // eg. grouping on "dateorder:quarter"
+                if (intervalId) {
+                    [field, intervalId] = field.split(":");
+                }
+                const existingGroupBy = Object.values(this.searchItems).filter(
+                    (f) => ["groupBy", "dateGroupBy"].includes(f.type) && f.fieldName === field
+                );
+                if (existingGroupBy.length > 0 && !intervalId) {
+                    this.toggleSearchItem(existingGroupBy[0].id);
+                } else if (existingGroupBy.length > 0 && intervalId) {
+                    this.toggleDateGroupBy(existingGroupBy[0].id, intervalId);
+                } else {
+                    const options = intervalId ? { interval: intervalId, invisible: false } : {};
+                    this.createNewGroupBy(field, options);
+                }
+            }
+        } catch {
+            return;
+        }
+        try {
+            if (orderBy) {
+                const parsedOrderBy = JSON.parse(decodeURIComponent(orderBy));
+                this.orderByCount = parsedOrderBy.asc ? "Asc" : "Desc";
+                this.globalOrderBy = parsedOrderBy;
+            }
+        } catch {
+            return;
+        }
+    }
+
+    /**
+     * Generates an URL containing searchModel params (domain, groupby and orderBy).
+     */
+    _generateViewUrl(baseUrl) {
+        const { preFavorite } = this._getIrFilterDescription() || {};
+        const { domain, groupBys, orderBy } = preFavorite || {}; // No need for context, as its only used for groupBys
+
+        const queryParts = [];
+        if (domain && domain !== "[]") {
+            queryParts.push(`domain=${encodeURIComponent(domain)}`);
+        }
+        if (groupBys && groupBys.length > 0) {
+            queryParts.push(`groupBys=${encodeURIComponent(JSON.stringify(groupBys))}`);
+        }
+        if (orderBy && orderBy.length > 0) {
+            queryParts.push(`orderBy=${encodeURIComponent(JSON.stringify(orderBy))}`);
+        }
+
+        return queryParts.length > 0 ? baseUrl + "?" + queryParts.join("&") : baseUrl;
     }
 
     /**

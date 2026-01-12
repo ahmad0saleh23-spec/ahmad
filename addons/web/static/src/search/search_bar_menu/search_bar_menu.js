@@ -1,14 +1,17 @@
-import { Component, useState } from "@odoo/owl";
+import { Component, useState, markup } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { PropertiesGroupByItem } from "@web/search/properties_group_by_item/properties_group_by_item";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
 import { sortBy } from "@web/core/utils/arrays";
 import { useBus, useService } from "@web/core/utils/hooks";
+import { useCommand } from "@web/core/commands/command_hook";
 import { AccordionItem } from "@web/core/dropdown/accordion_item";
+import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { CustomGroupByItem } from "@web/search/custom_group_by_item/custom_group_by_item";
 import { CheckboxItem } from "@web/core/dropdown/checkbox_item";
 import { FACET_ICONS, GROUPABLE_TYPES } from "@web/search/utils/misc";
+import { _t } from "@web/core/l10n/translation";
 
 const favoriteMenuRegistry = registry.category("favoriteMenu");
 
@@ -48,6 +51,11 @@ export class SearchBarMenu extends Component {
         // Favorite
         this.state = useState({ sharedFavoritesExpanded: false });
         useBus(this.env.searchModel, "update", this.render);
+        this.dialogService = useService("dialog");
+        this.notificationService = useService("notification");
+        useCommand(_t("Share"), () => this.copyViewUrlToClipboard(), {
+            hotkey: "alt+shift+h",
+        });
     }
 
     // Filter Panel
@@ -170,5 +178,34 @@ export class SearchBarMenu extends Component {
             },
             res_id: this.env.searchModel.searchItems[itemId].serverSideId,
         });
+    }
+
+    /**
+     * Encodes the current active filters in an url and copy it to the
+     * user clipboard. This url is parsed to reactivate filters if in route.
+     */
+    copyViewUrlToClipboard() {
+        const baseUrl = window.location.origin + window.location.pathname;
+        const fullUrl = this.env.searchModel._generateViewUrl(baseUrl);
+
+        if (fullUrl.length > 2000) {
+            // 2000 characters is guaranteed to work in all browsers
+            this.dialogService.add(AlertDialog, {
+                title: _t("URL length exceeds limit"),
+                body: _t("Unable to generate share link: the URL exceeds the character limit"),
+            });
+        } else if (!window.isSecureContext) {
+            // Can't access the clipboard if the browser is unsafe.
+            this.dialogService.add(AlertDialog, {
+                title: _t("Share the current view"),
+                body: _t(
+                    "%(start)sYou can use the link below to share the current view with its filters: \n\n %(url)s %(end)s",
+                    { url: fullUrl, start: markup`<p>`, end: markup`</p>` }
+                ),
+            });
+        } else {
+            navigator.clipboard.writeText(fullUrl);
+            this.notificationService.add(_t("Link copied to clipboard"), { type: "success" });
+        }
     }
 }
