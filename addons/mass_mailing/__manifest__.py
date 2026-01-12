@@ -62,7 +62,6 @@
         'views/snippets/mass_mailing_headings_snippets.xml',
         'views/snippets/mass_mailing_images_snippets.xml',
         'views/snippets/mass_mailing_inner_snippets.xml',
-        'views/snippets/mass_mailing_marketing_snippets.xml',
         'views/snippets/mass_mailing_masonry_snippets.xml',
         'views/snippets/mass_mailing_people_snippets.xml',
         'views/snippets/mass_mailing_text_snippets.xml',
