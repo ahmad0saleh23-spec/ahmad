@@ -1246,3 +1246,130 @@ test("should properly parse figure without fig caption", async () => {
         ),
     });
 });
+
+test("remove an image caption inside table should wrape image in basecontainer", async () => {
+    const caption = "Hello";
+    await testEditor({
+        config: configWithEmbeddedCaption,
+        contentBefore: unformat(
+            `<table>
+                <tbody>
+                    <tr>
+                        <td>
+                            <p>a</p>
+                            <figure>
+                                <img class="img-fluid test-image" src="${base64Img}">
+                                <figcaption>${caption}</figcaption>
+                            </figure>
+                            <p>b[]</p>
+                        </td>
+                        <td><p>c</p></td>
+                    </tr>
+                    <tr>
+                        <td><p>d</p></td>
+                        <td><p>e</p></td>
+                    </tr>
+                </tbody>
+            </table>`
+        ),
+        stepFunction: async () => {
+            await click("img");
+            await waitFor(".o-we-toolbar button[name='image_caption']");
+            await click(".o-we-toolbar button[name='image_caption']");
+        },
+        contentAfter: unformat(
+            `<table>
+                <tbody>
+                    <tr>
+                        <td>
+                            <p>a</p>
+                            <p>
+                                [<img class="img-fluid test-image" src="${base64Img}" data-caption="${caption}">]
+                            </p>
+                            <p>b</p>
+                        </td>
+                        <td><p>c</p></td>
+                    </tr>
+                    <tr>
+                        <td><p>d</p></td>
+                        <td><p>e</p></td>
+                    </tr>
+                </tbody>
+            </table>`
+        ),
+    });
+});
+
+test("add an image caption inside list should not split a list item", async () => {
+    const captionId = 1;
+    await testEditor({
+        config: configWithEmbeddedCaption,
+        contentBefore: unformat(
+            `<ul>
+                <li>
+                    ab
+                    <img class="img-fluid test-image" src="${base64Img}">
+                    cd
+                </li>
+            </ul>`
+        ),
+        stepFunction: async (editor) => {
+            await toggleCaption();
+            await waitFor("figcaption > input");
+            const input = queryOne("figure > figcaption > input");
+            expect(input.value).toBe("");
+            expect(editor.document.activeElement).toBe(input);
+            // Remove the editor selection for the test because it's irrelevant
+            // since the focus is not in it.
+            const selection = editor.document.getSelection();
+            selection.removeAllRanges();
+        },
+        contentAfterEdit: unformat(
+            `<ul>
+                <li>
+                    ab
+                    <figure contenteditable="false">
+                        <img class="img-fluid test-image o_editable_media" src="${base64Img}" data-caption-id="${captionId}" data-caption="">
+                        <figcaption ${getFigcaptionAttributes(captionId, "", true)}>
+                            <input ${CAPTION_INPUT_ATTRIBUTES}>
+                        </figcaption>
+                    </figure>
+                    cd
+                </li>
+            </ul>`
+        ),
+    });
+});
+
+test("remove an image caption inside list should wrape image in basecontainer", async () => {
+    const caption = "Hello";
+    await testEditor({
+        config: configWithEmbeddedCaption,
+        contentBefore: unformat(
+            `<ul>
+                <li>
+                    ab
+                    <figure>
+                        <img class="img-fluid test-image" src="${base64Img}">
+                        <figcaption>${caption}</figcaption>
+                    </figure>
+                    cd[]
+                </li>
+            </ul>`
+        ),
+        stepFunction: async () => {
+            await click("img");
+            await waitFor(".o-we-toolbar button[name='image_caption']");
+            await click(".o-we-toolbar button[name='image_caption']");
+        },
+        contentAfter: unformat(
+            `<ul>
+                <li>
+                    <p>ab</p>
+                    <p>[<img class="img-fluid test-image" src="${base64Img}" data-caption="${caption}">]</p>
+                    <p>cd</p>
+                </li>
+            </ul>`
+        ),
+    });
+});
