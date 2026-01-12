@@ -106,55 +106,59 @@ class TranslateToAction extends BuilderAction {
             }
         };
 
+        const enqueueTranslation = ({ el, id, text, mapValue }) => {
+            const itemSize = JSON.stringify({ id, text }).length;
+            if (currentChunkLength + itemSize > limit && currentChunk.length) {
+                flushChunk();
+            }
+            currentChunk.push({ el, id, originalText: text });
+            translationMap.set(id, mapValue);
+            currentChunkLength += itemSize;
+        };
+
         for (const el of elements) {
+            // This condition is expicitly for textarea/input elements's default
+            // value translation
+            // Note that such elements may have class `o_translatable_text` too,
+            // If they also have a placeholder attribute for example.
+            if (el.classList.contains("o_translatable_text")) {
+                const text = el.textContent;
+                if (!this.shouldSkipTranslation(text)) {
+                    enqueueTranslation({
+                        el,
+                        id: uniqueId("ta_"),
+                        text,
+                        mapValue: { el, attribute: "textContent" },
+                    });
+                }
+            }
             if (el.classList.contains("o_translatable_attribute")) {
                 for (const attr of ["alt", "title", "placeholder", "value"]) {
-                    if (!el.hasAttribute(attr)) {
-                        continue;
-                    }
-                    const attrValue = el.getAttribute(attr);
-                    if (this.shouldSkipTranslation(attrValue)) {
-                        continue;
-                    }
-                    const attrId = uniqueId("ta_");
-                    const itemSize = JSON.stringify({ id: attrId, text: attrValue }).length;
-                    if (currentChunkLength + itemSize > limit && currentChunk.length) {
-                        flushChunk();
-                    }
-                    currentChunk.push({ el, id: attrId, originalText: attrValue });
-                    translationMap.set(attrId, { el, attribute: attr });
-                    currentChunkLength += itemSize;
-                    if (el.classList.contains("o_translatable_text")) {
-                        const nodeId = uniqueId("ta_");
-                        const text = el.textContent;
-                        if (this.shouldSkipTranslation(text)) {
-                            continue;
+                    if (el.hasAttribute(attr)) {
+                        const attrValue = el.getAttribute(attr);
+                        if (!this.shouldSkipTranslation(attrValue)) {
+                            enqueueTranslation({
+                                el,
+                                id: uniqueId("ta_"),
+                                text: attrValue,
+                                mapValue: { el, attribute: attr },
+                            });
                         }
-                        const itemSize = JSON.stringify({ id: nodeId, text }).length;
-                        if (currentChunkLength + itemSize > limit && currentChunk.length) {
-                            flushChunk();
-                        }
-                        currentChunk.push({ el, id: nodeId, originalText: text });
-                        translationMap.set(nodeId, { el, attribute: "textContent" });
-                        currentChunkLength += itemSize;
                     }
                 }
             } else {
                 const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
                 while (walker.nextNode()) {
-                    const nodeId = uniqueId("t_");
                     const node = walker.currentNode;
                     const text = node.textContent;
-                    if (this.shouldSkipTranslation(text)) {
-                        continue;
+                    if (!this.shouldSkipTranslation(text)) {
+                        enqueueTranslation({
+                            el: node,
+                            id: uniqueId("t_"),
+                            text,
+                            mapValue: node,
+                        });
                     }
-                    const itemSize = JSON.stringify({ id: nodeId, text }).length;
-                    if (currentChunkLength + itemSize > limit && currentChunk.length) {
-                        flushChunk();
-                    }
-                    currentChunk.push({ el: node, id: nodeId, originalText: text });
-                    translationMap.set(nodeId, node);
-                    currentChunkLength += itemSize;
                 }
             }
         }
@@ -245,8 +249,8 @@ class TranslateToAction extends BuilderAction {
                 if (!node) {
                     continue;
                 }
-                const translated = (text || "").trim() === "" ? null : text;
-                if (!translated) {
+                const translated = text;
+                if (translated.trim() === "") {
                     numOfFailedTranslationNodes++;
                     continue;
                 }

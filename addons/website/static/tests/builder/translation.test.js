@@ -515,11 +515,11 @@ test("translate textArea's placeholder attribute and textContent with 'Translate
         JSON.stringify([
             {
                 id: "ta_" + (parseInt(uniqueId()) - 2),
-                text: "Entrez votre message",
+                text: "Votre message ici",
             },
             {
                 id: "ta_" + (parseInt(uniqueId()) - 2),
-                text: "Votre message ici",
+                text: "Entrez votre message",
             },
         ])
     );
