@@ -318,6 +318,7 @@ class AccountFiscalPositionAccount(models.Model):
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
+    linked_company_ids = fields.One2many(comodel_name='res.company', inverse_name='partner_id', string="Linked Companies", help="Companies that are linked to this partner")
     fiscal_country_codes = fields.Char(compute='_compute_fiscal_country_codes')
     fiscal_country_group_codes = fields.Json(compute='_compute_fiscal_country_group_codes')
     partner_vat_placeholder = fields.Char(compute='_compute_partner_vat_placeholder')
