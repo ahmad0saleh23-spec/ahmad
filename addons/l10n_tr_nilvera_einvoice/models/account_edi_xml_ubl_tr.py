@@ -101,7 +101,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             }
         document_node['cbc:Note'] = [
             document_node['cbc:Note'],
-            {'_text': self._l10n_tr_get_amount_integer_partn_text_note(invoice.amount_residual_signed, self.env.ref('base.TRY')), 'note_attrs': {}}
+            {'_text': self._l10n_tr_get_amount_integer_partn_text_note(invoice.amount_residual_signed, self.env.ref('base.TRY')), 'note_attrs': {}},
         ]
         if vals['invoice'].currency_id.name != 'TRY':
             document_node['cbc:Note'].append({'_text': self._l10n_tr_get_amount_integer_partn_text_note(invoice.amount_residual, vals['invoice'].currency_id), 'note_attrs': {}})
@@ -396,7 +396,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             'cac:Country': {
                 'cbc:IdentificationCode': {'_text': partner.country_id.code},
                 'cbc:Name': {'_text': partner.country_id.with_context(lang='tr_TR').name},
-            }
+            },
         }
 
     def _get_invoice_line_node(self, vals):
@@ -474,15 +474,15 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         party_node = {
             'cac:PartyIdentification': self._get_party_identification_node_list(partner),
             'cac:PartyName': {
-                'cbc:Name': {'_text': partner.display_name}
+                'cbc:Name': {'_text': partner.display_name},
             },
             'cac:PostalAddress': self._get_address_node(vals),
             'cac:PartyTaxScheme': {
                 'cac:TaxScheme': {
                     'cbc:Name': {
                         '_text': partner.l10n_tr_tax_office_id.name,
-                    }
-                }
+                    },
+                },
             },
             'cac:PartyLegalEntity': {
                 'cbc:RegistrationName': {'_text': commercial_partner.name},
@@ -493,7 +493,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
                 'cbc:Name': {'_text': partner.name},
                 'cbc:Telephone': {'_text': partner.phone},
                 'cbc:ElectronicMail': {'_text': partner.email},
-            }
+            },
         }
         if not partner.is_company:
             name_parts = partner.name.split(' ', 1)
@@ -550,8 +550,8 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         tax_category_node = {
             'cac:TaxScheme': {
                 'cbc:Name': {'_text': 'KDV Tevkifatı' if is_withholding else 'Gerçek Usulde KDV'},
-                'cbc:TaxTypeCode': {'_text': grouping_key['tax_category_code']}
-            }
+                'cbc:TaxTypeCode': {'_text': grouping_key['tax_category_code']},
+            },
         }
         tax_invoice_exemption = vals['invoice'].l10n_tr_exemption_code_id
         if self.env.context.get('skip_tr_reason_code') or not tax_invoice_exemption:
@@ -915,7 +915,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         for acc in payment_means.findall('.//cac:PayeeFinancialAccount', UBL_NAMESPACES):
             bank_account_vals.append({
                 'account_id': sanitize_account_number(
-                    self._find_value('./cbc:ID', acc, UBL_NAMESPACES),
+                    self._find_value('./cbc:ID', acc),
                 ),
             })
 
@@ -1012,8 +1012,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         logs.extend(currency_logs)
 
         invoice_values['invoice_date'] = self._find_value('.//cbc:IssueDate', tree)
-        invoice_values['invoice_date_due'] = self._find_value('.//cac:PaymentMeans/cbc:PaymentDueDate', tree,
-                                                              UBL_NAMESPACES)
+        invoice_values['invoice_date_due'] = self._find_value('.//cac:PaymentMeans/cbc:PaymentDueDate', tree)
         invoice_values['ref'] = (
                 self._find_value('./cac:OrderReference/cbc:ID', tree)
                 or self._find_value('./cbc:ID', tree)
@@ -1053,7 +1052,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         return result
 
     @api.model
-    def _find_tax_id_by_percentage(self, amount, move_type):
+    def _l10n_tr_find_tax_id_by_percentage(self, amount, move_type):
         """
         Retrieve the tax ID based on the percentage amount and account move type.
 
@@ -1101,26 +1100,26 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         for tax_details in tax_details_list:
             if profile_id == 'IHRACAT':
                 # this is a tax-exempt export
-                tax_id = self._find_tax_id_by_percentage(0, move_type=move_type)
+                tax_id = self._l10n_tr_find_tax_id_by_percentage(0, move_type=move_type)
             elif invoice_type == 'TEVKIFAT':
                 tax_id = self._l10n_tr_find_tax_id_by_reason_code(tax_details['withholding_reason_code'],
                                                          move_type=move_type)
             else:
-                tax_id = self._find_tax_id_by_percentage(tax_details['tax_percentage'], move_type=move_type)
+                tax_id = self._l10n_tr_find_tax_id_by_percentage(tax_details['tax_percentage'], move_type=move_type)
             result.append([tax_id] if tax_id else [])
         return result
 
     @api.model
-    def _l10n_tr_import_tax_details(self, line_tree, nsmap):
-        tax_percentage = self._find_value('.//cac:TaxTotal//cac:TaxSubtotal//cbc:Percent', line_tree, nsmap)
+    def _l10n_tr_import_tax_details(self, line_tree):
+        tax_percentage = self._find_value('.//cac:TaxTotal//cac:TaxSubtotal//cbc:Percent', line_tree)
         return {
             'withholding_reason_code': self._find_value(
-                './/cac:WithholdingTaxTotal//cac:TaxSubtotal//cac:TaxCategory//cbc:TaxTypeCode', line_tree, nsmap),
+                './/cac:WithholdingTaxTotal//cac:TaxSubtotal//cac:TaxCategory//cbc:TaxTypeCode', line_tree),
             'tax_percentage': float(tax_percentage) if tax_percentage else 0.0,
         }
 
     @api.model
-    def _l10n_tr_import_line_discount(self, line_tree, nsmap):
+    def _l10n_tr_import_line_discount(self, line_tree):
         """
         Extract line discount percentage from a line XML tree.
 
@@ -1129,8 +1128,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         :return float: Discount percentage.
         """
 
-        discount_percentage = self._find_value('.//cac:AllowanceCharge/cbc:MultiplierFactorNumeric', line_tree,
-                                               nsmap)
+        discount_percentage = self._find_value('.//cac:AllowanceCharge/cbc:MultiplierFactorNumeric', line_tree)
         return float(discount_percentage) * 100 if discount_percentage else 0.0
 
     @api.model
@@ -1155,14 +1153,13 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         line_data = []
         for line_tree in lines_nodes:
             line_data.append({
-                'default_code': self._find_value('.//cac:Item/cac:SellersItemIdentification/cbc:ID', line_tree,
-                                                 UBL_NAMESPACES),
-                'ctsp_number': self._find_value('.//cbc:RequiredCustomsID', line_tree, UBL_NAMESPACES),
-                'line_name': self._find_value('.//cac:Item/cbc:Description', line_tree, UBL_NAMESPACES),
-                'price_unit': self._find_value('.//cac:Price/cbc:PriceAmount', line_tree, UBL_NAMESPACES),
-                'discount_percentage': self._l10n_tr_import_line_discount(line_tree, UBL_NAMESPACES),
-                'qty': self._find_value('.//cbc:InvoicedQuantity', line_tree, UBL_NAMESPACES),
-                'tax_details': self._l10n_tr_import_tax_details(line_tree, UBL_NAMESPACES),
+                'default_code': self._find_value('.//cac:Item/cac:SellersItemIdentification/cbc:ID', line_tree),
+                'ctsp_number': self._find_value('.//cbc:RequiredCustomsID', line_tree),
+                'line_name': self._find_value('.//cac:Item/cbc:Description', line_tree),
+                'price_unit': self._find_value('.//cac:Price/cbc:PriceAmount', line_tree),
+                'discount_percentage': self._l10n_tr_import_line_discount(line_tree),
+                'qty': self._find_value('.//cbc:InvoicedQuantity', line_tree),
+                'tax_details': self._l10n_tr_import_tax_details(line_tree),
             })
         product_ids_by_dc_ctsp = self._l10n_tr_find_product_id_by_default_code_or_ctsp(
             [(line['default_code'], line['ctsp_number']) for line in line_data if
@@ -1209,7 +1206,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         invoice_values = {}
 
         # ==== Nilvera UUID ====
-        if uuid_node := self._find_value('./{*}UUID', tree):
+        if uuid_node := self._find_value('.//cbc:UUID', tree):
             invoice_values['l10n_tr_nilvera_uuid'] = uuid_node
 
         # ==== Process partner ====

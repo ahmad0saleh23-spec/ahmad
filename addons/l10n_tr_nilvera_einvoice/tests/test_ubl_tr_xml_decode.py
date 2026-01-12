@@ -7,6 +7,7 @@ from odoo import api
 from odoo.tests import tagged
 from odoo.tools import file_open
 
+from odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_20 import UBL_NAMESPACES
 from odoo.addons.l10n_tr_nilvera_einvoice.tests.test_xml_ubl_tr_common import (
     TestUBLTRCommon,
 )
@@ -32,8 +33,6 @@ class TestUBLTRXMLDecode(TestUBLTRCommon):
         }
 
         cls.invoice_basic_sale_einvoice_tree = cls._load_xml_tree(cls.xml_templates['satis'])
-        # lxml does not accept None as prefix for default namespace in xpath queries.
-        cls.ns = {k or "ns": v for k, v in cls.invoice_basic_sale_einvoice_tree.nsmap.items()}
 
         # ==== Partner ====
         cls.partner_tr_customer = cls.env['res.partner'].create({
@@ -75,7 +74,7 @@ class TestUBLTRXMLDecode(TestUBLTRCommon):
     @staticmethod
     def _xml_remove_nodes(tree, xpath):
         new_tree = copy.deepcopy(tree)
-        for node in new_tree.xpath(xpath, namespaces=TestUBLTRXMLDecode.ns):
+        for node in new_tree.xpath(xpath, namespaces=UBL_NAMESPACES):
             parent = node.getparent()
             if parent is not None:
                 parent.remove(node)
@@ -84,7 +83,7 @@ class TestUBLTRXMLDecode(TestUBLTRCommon):
     @staticmethod
     def _update_xpath_text(tree, xpath, new_value):
         new_tree = copy.deepcopy(tree)
-        for node in new_tree.xpath(xpath, namespaces=TestUBLTRXMLDecode.ns):
+        for node in new_tree.xpath(xpath, namespaces=UBL_NAMESPACES):
             node.text = new_value
         return new_tree
 
@@ -114,7 +113,7 @@ class TestUBLTRXMLDecode(TestUBLTRCommon):
 
     def test_node_name_mapping_is_correct(self):
         tree = copy.deepcopy(self.invoice_basic_sale_einvoice_tree)
-        profile_id_node = tree.find('.//cbc:ProfileID', namespaces=self.ns)
+        profile_id_node = tree.find('.//cbc:ProfileID', namespaces=UBL_NAMESPACES)
 
         # IHRACAT → BuyerCustomer
         profile_id_node.text = 'IHRACAT'
