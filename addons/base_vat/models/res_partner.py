@@ -78,6 +78,7 @@ _ref_vat = {
     'sm': 'SM24165',
     'th': '1234545678781',
     'tr': _lt('17291716060 (NIN) or 1729171602 (VKN)'),
+    'ua': _lt('12345678 or UA12345678 (EDRPOU), 1234567890 (RNOPP) or 123456789012 (IPN)'),
     'uy': _lt("Example: '219999830019' (format: 12 digits, all numbers, valid check digit)"),
     've': 'V-12345678-1, V123456781, V-12.345.678-1',
     'xi': 'XI123456782',
@@ -563,6 +564,9 @@ class ResPartner(models.Model):
 
     def check_vat_ua(self, vat):
         res = []
+        if vat.startswith('UA'):
+            vat = vat[2:]
+
         for partner in self:
             if partner.commercial_partner_id.country_id.code == 'MX':
                 if len(vat) == 10:
@@ -570,12 +574,12 @@ class ResPartner(models.Model):
                 else:
                     res.append(False)
             elif partner.commercial_partner_id.is_company:
-                if len(vat) == 12:
+                if len(vat) == 8:
                     res.append(True)
                 else:
                     res.append(False)
             else:
-                if len(vat) == 10 or len(vat) == 9:
+                if len(vat) == 10 or len(vat) == 12:
                     res.append(True)
                 else:
                     res.append(False)
