@@ -59,7 +59,6 @@
         'views/snippets/mass_mailing_columns_snippets.xml',
         'views/snippets/mass_mailing_footer_snippets.xml',
         'views/snippets/mass_mailing_headers_snippets.xml',
-        'views/snippets/mass_mailing_headings_snippets.xml',
         'views/snippets/mass_mailing_images_snippets.xml',
         'views/snippets/mass_mailing_inner_snippets.xml',
         'views/snippets/mass_mailing_masonry_snippets.xml',

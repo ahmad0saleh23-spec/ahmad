@@ -39,7 +39,6 @@
             <t snippet-group="headers" t-snippet="mass_mailing.s_snippet_group" string="Headers" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_alert.svg"/>
             <t snippet-group="footers" t-snippet="mass_mailing.s_snippet_group" string="Footers" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/block_footer_social.png"/>
             <t snippet-group="images" t-snippet="mass_mailing.s_snippet_group" string="Images" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_picture.svg"/>
-            <t snippet-group="headings" t-snippet="mass_mailing.s_snippet_group" string="Headings" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_title.svg"/>
             <t snippet-group="people" t-snippet="mass_mailing.s_snippet_group" string="People" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_company_team.svg"/>
             <t snippet-group="columns" t-snippet="mass_mailing.s_snippet_group" string="Columns" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_three_columns.svg"/>
             <t snippet-group="text" t-snippet="mass_mailing.s_snippet_group" string="Text" t-thumbnail="/mass_mailing/static/src/img/snippets_thumbs/s_text_block.svg"/>
@@ -74,12 +73,6 @@
             <t t-snippet="mass_mailing.s_content_card_5" string="Content Card" group="images"/>
             <t t-snippet="mass_mailing.s_content_card_6" string="Content Card" group="images"/>
 
-            <t t-snippet="mass_mailing.s_title" string="Title" group="headings"/>
-            <t t-snippet="mass_mailing.s_subtitle" string="Subtitle" group="headings"/>
-            <t t-snippet="mass_mailing.s_author" string="Author" group="headings"/>
-            <t t-snippet="mass_mailing.s_hr_title" string="Separator Title" group="headings"/>
-            <t t-snippet="mass_mailing.s_blog_title" string="Blog Title" group="headings"/>
-
             <t t-snippet="mass_mailing.s_company_team" string="Team" group="people"/>
             <t t-snippet="mass_mailing.s_company_team_shapes" string="Team shapes" group="people"/>
             <t t-snippet="mass_mailing.s_reviews_wall" string="Customer testimonials" group="people"/>
@@ -87,6 +80,8 @@
             <t t-snippet="mass_mailing.s_blockquote" string="Blockquote" group="people"/>
             <t t-snippet="mass_mailing.s_blog_post_card" string="People" group="people"/>
             <t t-snippet="mass_mailing.s_customer_quote" string="Customer Quote" group="people"/>
+            <t t-snippet="mass_mailing.s_author" string="Author" group="people"/>
+
             <t t-snippet="mass_mailing.s_customer_quote_minimalist" string="Customer Quote Minimalist" group="people"/>
             <t t-snippet="mass_mailing.s_three_columns" string="Columns" group="columns"/>
             <t t-snippet="mass_mailing.s_color_blocks_2" string="Big Boxes" group="columns"/>
@@ -119,6 +114,10 @@
             <t t-snippet="mass_mailing.s_text_cta_card" string="Popular Links" group="text"/>
             <t t-snippet="mass_mailing.s_showcase" string="Showcase" group="text"/>
             <t t-snippet="mass_mailing.s_call_to_action" string="Call to Action" group="text"/>
+            <t t-snippet="mass_mailing.s_title" string="Title" group="text"/>
+            <t t-snippet="mass_mailing.s_subtitle" string="Subtitle" group="text"/>
+            <t t-snippet="mass_mailing.s_hr_title" string="Separator Title" group="text"/>
+            <t t-snippet="mass_mailing.s_blog_title" string="Blog Title" group="text"/>
 
             <t t-snippet="mass_mailing.s_mail_block_header_view" string="View Online" group="website"/>
             <t t-snippet="mass_mailing.s_centered_alert_info_cta_badge" string="CTA" group="website"/>
