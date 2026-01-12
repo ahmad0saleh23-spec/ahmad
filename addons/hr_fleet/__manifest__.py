@@ -11,6 +11,7 @@
         'views/hr_employee_departure_views.xml',
         'views/fleet_vehicle_views.xml',
         'views/fleet_vehicle_cost_views.xml',
+        'views/partner_views.xml',
         'wizard/hr_departure_wizard_views.xml',
         'data/hr_fleet_data.xml',
     ],
