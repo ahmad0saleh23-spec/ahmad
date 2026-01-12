@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <template id="product_compare" name="Comparator Page">
+    <template id="website_sale.product_compare" name="Comparator Page">
         <t t-call="website.layout" additional_title.translate="Shop Comparator">
             <div id="wrap" class="o_wsale_comparison_page">
                 <div class="oe_structure oe_empty" id="oe_structure_website_sale_comparison_product_compare_1"/>
@@ -76,10 +76,6 @@
                             class="table-comparator position-relative"
                             id="o_comparelist_table"
                         >
-                            <t
-                                t-set="attrib_categories"
-                                t-value="products._prepare_categories_for_display()"
-                            />
                             <ul class="list-unstyled d-flex mb-0">
                                 <li
                                     t-foreach="products"
