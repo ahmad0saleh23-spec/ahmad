@@ -161,7 +161,7 @@ class ResourceResource(models.Model):
 
     def _get_calendar_data_at(self, date_target, tz=False):
         result = super()._get_calendar_data_at(date_target)
-        resources_with_employee = self.filtered(lambda r: r.employee_id)
+        resources_with_employee = self.filtered('employee_id')
         employee_calendars = resources_with_employee.employee_id._get_calendars(date_target.astimezone(tz))
         employee_hours_per_week = resources_with_employee.employee_id._get_hours_per_week_batch(date_target.astimezone(tz))
         employee_hours_per_day = resources_with_employee.employee_id._get_hours_per_day_batch(date_target.astimezone(tz))

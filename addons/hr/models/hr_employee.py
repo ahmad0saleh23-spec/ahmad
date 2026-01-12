@@ -1795,6 +1795,7 @@ class HrEmployee(models.Model):
         date_from = fields.Date.to_date(date_from)
         versions_by_employee = self.env['hr.version'].sudo()._read_group(
             domain=[
+                ('employee_id', 'in', self.ids),
                 ('contract_date_start', '!=', False),
                 ('contract_date_start', '<=', date_from),
                 '|',
@@ -1817,6 +1818,7 @@ class HrEmployee(models.Model):
         date_from = fields.Date.to_date(date_from)
         versions_by_employee = self.env['hr.version'].sudo()._read_group(
             domain=[
+                ('employee_id', 'in', self.ids),
                 ('contract_date_start', '!=', False),
                 ('contract_date_start', '<=', date_from),
                 '|',
@@ -1839,6 +1841,7 @@ class HrEmployee(models.Model):
         date_from = fields.Date.to_date(date_from)
         versions_by_employee = self.env['hr.version'].sudo()._read_group(
             domain=[
+                ('employee_id', 'in', self.ids),
                 ('contract_date_start', '!=', False),
                 ('contract_date_start', '<=', date_from),
                 '|',

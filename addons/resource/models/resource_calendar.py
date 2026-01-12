@@ -2,7 +2,8 @@
 
 from collections import defaultdict
 from datetime import datetime, time, timedelta, UTC
-from functools import partial, reduce
+from itertools import chain
+from functools import partial
 from zoneinfo import ZoneInfo
 
 from dateutil.relativedelta import relativedelta
@@ -189,10 +190,7 @@ class ResourceCalendar(models.Model):
             raise UserError(self.env._("You cannot compute the intervals without a calendar on no resource."))
 
         if not resources_per_tz:
-            resources_per_tz = {start_dt.tzinfo: [self.env['resource.resource']]}
-        else:
-            for tz, resources in resources_per_tz.items():
-                resources_per_tz[tz] = list(resources) + [self.env['resource.resource']] if self else list(resources)
+            resources_per_tz = {start_dt.tzinfo: self.env['resource.resource']}
 
         domain = Domain.AND([
             Domain(domain or Domain.TRUE),
@@ -269,13 +267,13 @@ class ResourceCalendar(models.Model):
         result_per_resource_id = dict()
         for tz, tz_resources in resources_per_tz.items():
             res = result_per_tz[tz]
-            calendar_data_by_resource = reduce(lambda x, y: x | y, tz_resources)._get_calendar_data_at(start_dt, tz)
+            calendar_data_by_resource = tz_resources._get_calendar_data_at(start_dt, tz)
 
             res_intervals = Intervals(res, keep_distinct=True)
             start_datetime = start_dt.astimezone(tz)
             end_datetime = end_dt.astimezone(tz)
 
-            for resource in tz_resources:
+            for resource in chain(tz_resources, (self.env['resource.resource'],) if self else ()):
                 calendar_data = calendar_data_by_resource.get(resource, {})
                 calendar = calendar_data.get('resource_calendar_id')
                 hours_per_week = calendar_data.get('hours_per_week')
@@ -368,15 +366,13 @@ class ResourceCalendar(models.Model):
         if self:
             domain = domain + [('calendar_id', 'in', [False] + self.ids)]
 
-        all_resources = []
-        if not resources_per_tz:
-            resources_per_tz = {start_dt.tzinfo: [self.env['resource.resource']]}
-            all_resources.append(self.env['resource.resource'])
-        else:
-            for tz, resources in resources_per_tz.items():
-                resources_list = list(resources) + [self.env['resource.resource']] if self else list(resources)
-                resources_per_tz[tz] = resources_list
-                all_resources += resources_list
+        all_resources = set()
+        if not resources_per_tz or self:
+            all_resources.add(self.env['resource.resource'])
+            resources_per_tz = resources_per_tz or {start_dt.tzinfo: self.env['resource.resource']}
+        if resources_per_tz:
+            for _, resources in resources_per_tz.items():
+                all_resources |= set(resources)
 
         # for the computation, express all datetimes in UTC
         # Public leave don't have a resource_id
@@ -396,7 +392,7 @@ class ResourceCalendar(models.Model):
             leave_date_from = leave.date_from
             leave_date_to = leave.date_to
             for tz, resources in resources_per_tz.items():
-                for resource in resources:
+                for resource in chain(resources, (self.env['resource.resource'],) if self else ()):
                     if leave_resource.id not in [False, resource.id] or (not leave_resource and resource and resource.company_id != leave_company):
                         continue
                     if (tz, start_dt) in tz_dates:
@@ -419,15 +415,12 @@ class ResourceCalendar(models.Model):
 
     def _work_intervals_batch(self, start_dt, end_dt, resources_per_tz=None, domain=None, compute_leaves=True):
         """ Return the effective work intervals between the given datetimes. """
-        all_resources = []
-        if not resources_per_tz:
-            resources_per_tz = {start_dt.tzinfo: [self.env['resource.resource']]}
-            all_resources.append(self.env['resource.resource'])
-        else:
-            for tz, resources in resources_per_tz.items():
-                resources_list = list(resources) + [self.env['resource.resource']] if self else list(resources)
-                resources_per_tz[tz] = resources_list
-                all_resources += resources_list
+        all_resources = set()
+        if not resources_per_tz or self:
+            all_resources.add(self.env['resource.resource'])
+        if resources_per_tz:
+            for _, resources in resources_per_tz.items():
+                all_resources |= set(resources)
 
         attendance_intervals = self._attendance_intervals_batch(start_dt, end_dt, resources_per_tz)
         if compute_leaves:
@@ -449,15 +442,12 @@ class ResourceCalendar(models.Model):
 
     def _unavailable_intervals_batch(self, start_dt, end_dt, resources_per_tz=None, domain=None):
         """ Return the unavailable intervals between the given datetimes. """
-        all_resources = []
-        if not resources_per_tz:
-            resources_per_tz = {start_dt.tzinfo: [self.env['resource.resource']]}
-            all_resources.append(self.env['resource.resource'])
-        else:
-            for tz, resources in resources_per_tz.items():
-                resources_list = list(resources) + [self.env['resource.resource']] if self else list(resources)
-                resources_per_tz[tz] = resources_list
-                all_resources += resources_list
+        all_resources = set()
+        if not resources_per_tz or self:
+            all_resources.add(self.env['resource.resource'])
+        if resources_per_tz:
+            for _, resources in resources_per_tz.items():
+                all_resources |= set(resources)
         resources_work_intervals = self._work_intervals_batch(start_dt, end_dt, resources_per_tz, domain)
         result = {}
         for resource in all_resources:
