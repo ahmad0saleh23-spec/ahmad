@@ -1,5 +1,13 @@
+<<<<<<< 0941b8556c883c19e024d2061f16a1cbca144f4b
 import { expect, test } from "@odoo/hoot";
 import { animationFrame, clear, edit, press, waitFor } from "@odoo/hoot-dom";
+||||||| 0c7b1cab67f537a5a7c34a270572d96beaaf53d3
+import { expect, test } from "@odoo/hoot";
+import { animationFrame, clear, edit, press } from "@odoo/hoot-dom";
+=======
+import { animationFrame, expect, test } from "@odoo/hoot";
+import { clear, edit, press } from "@odoo/hoot-dom";
+>>>>>>> ed68c22840c5229ee1b5a63c0f2cb286951aa6f5
 import { contains } from "@web/../tests/web_test_helpers";
 import { defineWebsiteModels, setupWebsiteBuilder } from "./website_helpers";
 import { testImg, testImgSrc, testGifImg, testGifImgSrc } from "./image_test_helpers";
@@ -105,7 +113,7 @@ test("images can be resized by slider, text input and button", async () => {
     await contains(".options-container [data-action-id='mediaSizeText'] input").click();
     await edit("50");
     await press("Enter");
-    await animationFrame();
+    await waitSidebarUpdated();
     expect(":iframe .test-options-target img").toHaveStyle(
         { width: "50% !important" },
         { inline: true }
@@ -114,7 +122,7 @@ test("images can be resized by slider, text input and button", async () => {
     await contains(":iframe .test-options-target img").click();
     await waitSidebarUpdated();
     await contains(".options-container button[data-action-id='setMediaSizeAuto']").click();
-    await animationFrame();
+    await waitSidebarUpdated();
     expect(":iframe .test-options-target img").toHaveStyle(
         { width: "auto !important" },
         { inline: true }
@@ -177,13 +185,13 @@ test("videos can be resized by slider, text input and button", async () => {
     expect(".options-container button[data-action-id='setMediaSizeAuto']").toHaveClass("active");
 
     await contains(".options-container [data-action-id='mediaSizeText'] input").click();
-    await edit("3");
+    await edit("3"); // preview
     await animationFrame();
     //min width is clipped to 5%
     expect(":iframe .media_iframe_video").toHaveStyle({ width: "5% !important" }, { inline: true });
 
     await contains(".options-container [data-action-id='mediaSizeText'] input").click();
-    await edit("110");
+    await edit("110"); // preview
     await animationFrame();
     //max width is clipped to 100%
     expect(":iframe .media_iframe_video").toHaveStyle(
@@ -196,7 +204,7 @@ test("videos can be resized by slider, text input and button", async () => {
     await contains(".options-container [data-action-id='mediaSizeText'] input").click();
     await edit("50");
     await press("Enter");
-    await animationFrame();
+    await waitSidebarUpdated();
     expect(":iframe .media_iframe_video").toHaveStyle(
         { width: "50% !important" },
         { inline: true }
@@ -205,7 +213,7 @@ test("videos can be resized by slider, text input and button", async () => {
     await contains(":iframe .media_iframe_video").click();
     await waitSidebarUpdated();
     await contains(".options-container button[data-action-id='setMediaSizeAuto']").click();
-    await animationFrame();
+    await waitSidebarUpdated();
     expect(":iframe .media_iframe_video").toHaveStyle(
         { width: "auto !important" },
         { inline: true }
