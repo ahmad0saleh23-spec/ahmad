@@ -1544,7 +1544,6 @@ Please change the quantity done or the rounding precision in your settings.""",
         for move in self:
             if move.state != 'draft':
                 continue
-            # if the move is preceded, then it's waiting (if preceding move is done, then action_assign has been called already and its state is already available)
             if move.move_orig_ids:
                 move_waiting.add(move.id)
             elif move.procure_method == 'make_to_order':
