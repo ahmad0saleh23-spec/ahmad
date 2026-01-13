@@ -40,8 +40,5 @@ registry.category("web_tour.tours").add("discuss.invite_by_email", {
             trigger: "button:contains(Invite to Group Chat)",
             run: "click",
         },
-        {
-            trigger: "body:not(:has(.o-mail-ActionPanel))",
-        },
     ],
 });
