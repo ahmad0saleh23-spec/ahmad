@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import contextlib
 import logging
+import os
+import queue
 import threading
 import time
-import os
-import psycopg2
-import psycopg2.errors
 import typing
 from datetime import datetime, timedelta, timezone
+
+import psycopg2
+import psycopg2.errors
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, sql_db
@@ -19,6 +22,7 @@ from odoo.tools.constants import GC_UNLINK_LIMIT
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable
+
     from odoo.sql_db import BaseCursor
 
 _logger = logging.getLogger(__name__)
@@ -57,6 +61,25 @@ class CompletionStatus:  # inherit from enum.StrEnum in 3.11
     FULLY_DONE = 'fully done'
     PARTIALLY_DONE = 'partially done'
     FAILED = 'failed'
+
+
+@contextlib.contextmanager
+def spy_logger(logger, level=logging.NOTSET):
+    log_queue = queue.SimpleQueue()
+    queue_handler = logging.handlers.QueueHandler(log_queue)
+    logger.addHandler(queue_handler)
+    records = []
+    try:
+        yield records
+    finally:
+        logger.removeHandler(queue_handler)
+    while True:
+        try:
+            log_record = log_queue.get_nowait()
+        except queue.Empty:
+            break
+        if log_record.levelno >= level:
+            records.append(log_record)
 
 
 class IrCron(models.Model):
@@ -135,7 +158,12 @@ class IrCron(models.Model):
         job = self._acquire_one_job(cron_cr, self.id, include_not_ready=True)
         if not job:
             raise UserError(self.env._("Job '%s' already executing", self.name))
-        self._process_job(cron_cr, job)
+
+        with spy_logger(_logger, logging.ERROR) as capture:
+            self._process_job(cron_cr, job)
+        if exc := next((getattr(record, 'exc_info_', None) for record in capture), None):
+            raise exc
+
         return True
 
     @staticmethod
@@ -457,9 +485,12 @@ class IrCron(models.Model):
                 try:
                     # signaling check and commit is done inside `_callback`
                     cron._callback(job['cron_name'], job['ir_actions_server_id'])
-                except Exception:  # noqa: BLE001
+                except Exception as exc:  # noqa: BLE001
                     _logger.exception('Job %r (%s) server action #%s failed',
-                        job['cron_name'], job['id'], job['ir_actions_server_id'])
+                        job['cron_name'], job['id'], job['ir_actions_server_id'],
+                        # method_direct_trigger sees exc_info=None despite
+                        # logger.exception, pass it as extra instead.
+                        extra={'exc_info_': exc})
                     if progress.done and progress.remaining:
                         # we do not consider it a failure if some progress has
                         # been committed
