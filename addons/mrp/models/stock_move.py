@@ -18,7 +18,7 @@ class StockMove(models.Model):
             if production_id.state not in ('draft', 'cancel'):
                 if production_id.state != 'done':
                     defaults['state'] = 'draft'
-                elif not self.env.context.get('default_is_scrap'):
+                else:
                     defaults['state'] = 'done'
                     defaults['additional'] = True
                 defaults['product_uom_qty'] = 0.0
@@ -101,14 +101,13 @@ class StockMove(models.Model):
     def _compute_location_dest_id(self):
         ids_to_super = set()
         for move in self:
-            if move.is_scrap:
+            if move.is_scrap or not move.production_id or not move.raw_material_production_id:
+                ids_to_super.add(move.id)
                 continue
             if move.production_id:
                 move.location_dest_id = move.production_id.location_dest_id
             elif move.raw_material_production_id:
                 move.location_dest_id = move.product_id.with_company(move.company_id).property_stock_production.id
-            else:
-                ids_to_super.add(move.id)
         return super(StockMove, self.browse(ids_to_super))._compute_location_dest_id()
 
     @api.depends('bom_line_id')

@@ -211,7 +211,7 @@ class StockMove(models.Model):
         for move in self:
             move.product_uom = move.product_id.uom_id.id
 
-    @api.depends('picking_id.location_id')
+    @api.depends('picking_id.location_id', 'is_scrap')
     def _compute_location_id(self):
         for move in self:
             if move.picked:
@@ -225,7 +225,7 @@ class StockMove(models.Model):
                     location = move.company_id.default_stock_location_id
             move.location_id = location
 
-    @api.depends('picking_id.location_dest_id')
+    @api.depends('picking_id.location_dest_id', 'is_scrap')
     def _compute_location_dest_id(self):
         customer_loc, __ = self.env['stock.warehouse']._get_partner_locations()
         inter_comp_location = self.env.ref('stock.stock_location_inter_company', raise_if_not_found=False)
@@ -704,8 +704,9 @@ Please change the quantity done or the rounding precision in your settings.""",
         defaults = super().default_get(fields)
         if self.env.context.get('default_picking_id'):
             picking_id = self.env['stock.picking'].browse(self.env.context['default_picking_id'])
-            if picking_id.state == 'done' and not self.env.context.get('default_is_scrap'):
-                defaults['state'] = 'done'
+            if picking_id.state == 'done':
+                if 'state' not in defaults:
+                    defaults['state'] = 'done'
                 defaults['additional'] = True
             elif picking_id.state not in ['cancel', 'draft', 'done']:
                 defaults['additional'] = True  # to trigger `_autoconfirm_picking`
@@ -746,7 +747,7 @@ Please change the quantity done or the rounding precision in your settings.""",
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if (vals.get('quantity') or vals.get('move_line_ids')) and 'lot_ids' in vals and (not self.env.context.get('default_is_scrap') and not vals.get('is_scrap')):
+            if (vals.get('quantity') or vals.get('move_line_ids')) and 'lot_ids' in vals:
                 vals.pop('lot_ids')
             picking_id = self.env['stock.picking'].browse(vals.get('picking_id'))
             if picking_id.state == 'done' and vals.get('state') != 'done':
@@ -1355,7 +1356,6 @@ Please change the quantity done or the rounding precision in your settings.""",
         quantity = sum(ml.quantity_product_uom for ml in self.move_line_ids.filtered(lambda ml: not ml.lot_id and ml.lot_name))
         quantity += self.product_id.uom_id._compute_quantity(len(self.lot_ids), self.product_uom)
         self.update({'quantity': quantity})
-
         base_location = self.picking_id.location_id or self.location_id
         quants = self.env['stock.quant'].sudo().search([
             ('product_id', '=', self.product_id.id),
@@ -2360,12 +2360,7 @@ Please change the quantity done or the rounding precision in your settings.""",
 
         # If quant is not enough, create a(some) move lines from the move itself
         if self.product_uom.compare(_move_qty(qty), 0.0) > 0:
-            if self.product_uom.compare(qty, total_qty) < 0 and self.product_uom.factor >= self.product_id.uom_id.factor:
-                vals = self._prepare_move_line_vals(quantity=0)
-                vals['quantity'] = qty
-                vals['product_uom_id'] = self.product_id.uom_id.id
-                res.append((0, 0, vals))
-            elif self.product_id.tracking != 'serial':
+            if self.product_id.tracking != 'serial':
                 qty = _move_qty(qty)
                 vals = self._prepare_move_line_vals(quantity=0)
                 vals['quantity'] = qty
@@ -2647,12 +2642,8 @@ Please change the quantity done or the rounding precision in your settings.""",
             self.location_dest_id.usage == 'transit' and not self.location_dest_id.company_id
         )
 
-    def _should_check_available_qty(self):
-        self.ensure_one()
-        return self.product_id.is_storable
-
     def check_available_qty(self):
-        if not self._should_check_available_qty():
+        if not self.self.product_id.is_storable:
             return True
 
         available_qty = self.with_context(
