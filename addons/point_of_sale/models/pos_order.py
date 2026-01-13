@@ -391,7 +391,6 @@ class PosOrder(models.Model):
         help="List of account moves created when this POS order was reversed and invoiced after session close."
     )
     source = fields.Selection(string="Origin", selection=[('pos', 'Point of Sale')], default='pos')
-    pos_device_identifier = fields.Integer(string="POS Device Identifier", default=0)
 
     _unique_uuid = models.Constraint('unique (uuid)', 'An order with this uuid already exists')
 
@@ -404,13 +403,12 @@ class PosOrder(models.Model):
         ])
         for order in orders:
             order._generate_pos_order_invoice()
-            if order.config_id.download_invoice and order.account_move and order.pos_device_identifier:
+            if order.config_id.download_invoice and order.account_move:
                 order.config_id._notify(
                     'DOWNLOAD_INVOICE_PDF',
                     {
                         'order_id': order.id,
                         'account_move_id': order.account_move.id,
-                        'device_identifier': order.pos_device_identifier,
                     },
                 )
 

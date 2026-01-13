@@ -175,13 +175,13 @@ export class PosStore extends WithLazyGetterTrap {
         }
     }
 
-    _handleInvoiceDownload({ order_id, account_move_id, device_identifier }) {
-        if (device_identifier != this.device.identifier) {
+    _handleInvoiceDownload({ order_id, account_move_id }) {
+        const order = this.models["pos.order"].get(order_id);
+        if (order?.uiState.pos_device_identifier != this.device.identifier) {
             // Download the invoice only on the device that processed the order,
             // to prevent duplicate downloads across multiple devices
             return;
         }
-        const order = this.models["pos.order"].get(order_id);
         this.downloadInvoicePdf(order, account_move_id);
     }
 
@@ -1378,7 +1378,6 @@ export class PosStore extends WithLazyGetterTrap {
             tracking_number: "",
             sequence_number: 0,
             pos_reference: "",
-            pos_device_identifier: this.device.identifier,
             ...data,
         });
 
@@ -1388,6 +1387,7 @@ export class PosStore extends WithLazyGetterTrap {
         if (this.config.use_presets && !data["preset_id"]) {
             this.selectPreset(this.config.default_preset_id, order);
         }
+        order.uiState.pos_device_identifier = this.device.identifier;
 
         return order;
     }
