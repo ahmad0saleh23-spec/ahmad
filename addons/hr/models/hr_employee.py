@@ -209,6 +209,7 @@ class HrEmployee(models.Model):
     # All version fields needing a specific group to be accessible should also have `inherited=True` set on its definition to make sure those fields are linked to `_inherits` on `hr.version`
     contract_date_start = fields.Date(readonly=False, related="version_id.contract_date_start", inherited=True, groups="hr.group_hr_manager")
     contract_date_end = fields.Date(readonly=False, related="version_id.contract_date_end", inherited=True, groups="hr.group_hr_manager")
+    first_contract_date_start = fields.Date(compute='_compute_first_contract_date')
     trial_date_end = fields.Date(readonly=False, related="version_id.trial_date_end", inherited=True, groups="hr.group_hr_manager")
     date_start = fields.Date(related='version_id.date_start', inherited=True, groups="hr.group_hr_manager")
     date_end = fields.Date(related='version_id.date_end', inherited=True, groups="hr.group_hr_manager")
@@ -531,6 +532,14 @@ class HrEmployee(models.Model):
             ('doctor', self.env._('Doctor')),
             ('other', self.env._('Other')),
         ]
+
+    @api.depends('version_ids.contract_date_start')
+    def _compute_first_contract_date(self):
+        for employee in self:
+            valid_versions = employee.version_ids.filtered(lambda v: v.contract_date_start)
+            if valid_versions:
+                first_version = valid_versions.sorted(key=lambda v: v.contract_date_start)[0]
+                employee.first_contract_date_start = first_version.contract_date_start
 
     def _get_first_versions(self):
         self.ensure_one()
