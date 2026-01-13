@@ -13,6 +13,7 @@ from unittest.mock import patch
 from freezegun import freeze_time
 
 from odoo import fields
+from odoo.exceptions import UserError
 from odoo.tests.common import RecordCapturer, TransactionCase
 from odoo.tools import mute_logger
 
@@ -113,6 +114,15 @@ class TestIrCron(TransactionCase, CronMixinCase):
 
         self.assertEqual(self.cron.lastcall, fields.Datetime.now())
         self.assertEqual(self.partner.name, 'You have been CRONWNED')
+
+    def test_cron_direct_trigger_exception(self):
+        self.cron.code = textwrap.dedent("raise UserError('oops')")
+        with (
+            self.enter_registry_test_mode(),
+            self.assertLogs('odoo.addons.base.models.ir_cron', 40),  # logging.ERROR
+            self.assertRaises(UserError),
+        ):
+            self.cron.method_direct_trigger()
 
     def test_cron_no_job_ready(self):
         self.cron.nextcall = fields.Datetime.now() + timedelta(days=1)
