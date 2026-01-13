@@ -84,6 +84,7 @@ export class Orderline extends Component {
         if (props.mode === "receipt") {
             return "";
         }
+        // Lot can be left here since it would be undefined and yield to "false" for the condition
         if (line.customer_note || line.note || line.discount || line.packLotLines?.length) {
             return "gap-2 mt-1";
         }
@@ -139,7 +140,6 @@ export class Orderline extends Component {
             productImage: this.props.showImage && imageUrl,
             taxGroup: this.props.showTaxGroup && taxGroup,
             price: !basic && !line.combo_parent_id && this.line.currencyDisplayPrice,
-            lotLines: line.product_id.tracking !== "none" && (line.packLotLines || []),
         };
     }
 }

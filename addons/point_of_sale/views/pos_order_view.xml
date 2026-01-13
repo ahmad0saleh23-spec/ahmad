@@ -16,16 +16,7 @@
                     <field name="has_refundable_lines" invisible="1" />
                 </header>
                 <sheet>
-                <field name="failed_pickings" invisible="1"/>
                 <div class="oe_button_box" name="button_box">
-                    <button name="action_stock_picking"
-                        type="object"
-                        class="oe_stat_button"
-                        icon="fa-truck"
-                        invisible="picking_count == 0">
-                        <field name="picking_count" widget="statinfo" string="Pickings" invisible="failed_pickings"/>
-                        <field name="picking_count" widget="statinfo" string="Pickings" class="text-danger" invisible="not failed_pickings"/>
-                    </button>
                     <button name="action_view_invoice"
                         string="Invoice"
                         type="object"
