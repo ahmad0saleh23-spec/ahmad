@@ -1875,12 +1875,21 @@ export class PosStore extends WithLazyGetterTrap {
     changesToOrder(order, skipped = false, orderPreparationCategories, cancelled = false) {
         return changesToOrder(order, skipped, orderPreparationCategories, cancelled);
     }
+    async _processPreparationChange(order, opts) {
+        throw new ConnectionLostError();
+    }
+
     async checkPreparationStateAndSentOrderInPreparation(order, opts = {}) {
         if (!order.isSynced) {
             return this.sendOrderInPreparation(order, opts);
         }
 
-        const data = await this.data.call("pos.order", "get_preparation_change", [order.id]);
+        const data = await this.data.silentCall("pos.order", "get_preparation_change", [order.id]);
+
+        if (!data) {
+            return this._processPreparationChange(order, opts);
+        }
+
         const rawchange = data.last_order_preparation_change || "{}";
         const lastChanges = JSON.parse(rawchange);
         const lastServerDate = DateTime.fromSQL(lastChanges.metadata?.serverDate).toUTC();
@@ -1956,8 +1965,11 @@ export class PosStore extends WithLazyGetterTrap {
             await this.syncAllOrders({ orders: [order] });
         }
     }
+    _checkNetworkForOrderPreparation() {
+        return this.data.network.offline;
+    }
     async sendOrderInPreparationUpdateLastChange(o, opts) {
-        if (this.data.network.offline) {
+        if (this._checkNetworkForOrderPreparation()) {
             this.data.network.warningTriggered = false;
             throw new ConnectionLostError();
         }
