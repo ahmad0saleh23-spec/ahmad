@@ -911,6 +911,16 @@ export function useInputDebouncedCommit(ref) {
     // holding up/down on a number or range input.
 }
 
+export function useLanguageDirection() {
+    useBuilderComponent();
+    const comp = useComponent();
+
+    return {
+        frontend: comp.env.getEditingElement().closest(`.o_rtl, [dir='rtl']`) ? "rtl" : "ltr",
+        backend: document.querySelector(`.o_rtl, [dir='rtl']`) ? "rtl" : "ltr",
+    };
+}
+
 export const basicContainerBuilderComponentProps = {
     id: { type: String, optional: true },
     applyTo: { type: String, optional: true },
@@ -1145,6 +1155,8 @@ export class BaseOptionComponent extends Component {
         this.dispatchTo = context.dispatchTo;
         /** @type { EditorContext['delegateTo'] } **/
         this.delegateTo = context.delegateTo;
+
+        this.langDir = useLanguageDirection();
 
         this.isActiveItem = useIsActiveItem();
         const comp = useComponent();
