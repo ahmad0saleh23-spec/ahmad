@@ -629,3 +629,9 @@ class StockMove(models.Model):
                         for move in self):
             res = 'assigned'
         return res
+
+    def get_similar_sibling_move(self, allocated=True):
+        self.ensure_one()
+        if self.production_id:
+            return self.production_id.move_finished_ids.filtered(lambda m: m.product_id == self.product_id and m.id != self.id and m.is_allocated == allocated)
+        return super().get_similar_sibling_move(allocated=allocated)
