@@ -53,18 +53,30 @@ class Driver(Thread):
             return {'status': 'duplicate'}
 
         action = data.get('action', '')
-        session_id = data.get('session_id')
-        if session_id:
-            self.data["owner"] = session_id
+        self.data["owner"] = data.get('session_id')
+
+        base_response = {'action_args': {**data}, 'session_id': data.get('session_id')}
         try:
+<<<<<<< 1be4d6c9a213611048df37545db42bf545c0d10e
             response = {'status': 'success', 'result': self._actions[action](data)}
             # printers and payment terminals handle their own events (low on paper, waiting for card, etc.)
             # we don't return `True` for them not to trigger `onSuccess` on the db: to let it wait for events
             if self.device_type in ["printer", "payment"]:
                 response['result'] = "pending"
+||||||| 2c0c26e6cc61f70c91617617ef77f23cfaa1dde6
+            response = {'status': 'success', 'result': self._actions[action](data), 'action_args': {**data}}
+=======
+            response = {'status': 'success', 'result': self._actions[action](data), **base_response}
+>>>>>>> 4cb0dcfaa3e6fbce13651755f9e33a227230f702
         except Exception as e:
             _logger.exception("Error while executing action %s with params %s", action, data)
+<<<<<<< 1be4d6c9a213611048df37545db42bf545c0d10e
             response = {'status': 'error', 'result': str(e)}
+||||||| 2c0c26e6cc61f70c91617617ef77f23cfaa1dde6
+            response = {'status': 'error', 'result': str(e), 'action_args': {**data}}
+=======
+            response = {'status': 'error', 'result': str(e), **base_response}
+>>>>>>> 4cb0dcfaa3e6fbce13651755f9e33a227230f702
 
         # Make response available to /event route or websocket
         # printers and payment terminals handle their own events (low on paper, waiting for card, etc.)
