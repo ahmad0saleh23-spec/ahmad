@@ -4723,6 +4723,7 @@ class MailThread(models.AbstractModel):
             res = res.filtered(lambda attachment: (attachment in svg_ids and attachment not in original_ids) or (attachment in non_svg_ids and attachment.original_id not in non_svg_ids))
         return res
 
+<<<<<<< ffd894249961dee7991adde703f810c996d71cf3
     def _thread_to_store(self, store: Store, /, *, fields=None, request_list=None):
         is_request = request_list is not None
         if fields is None:
@@ -4781,12 +4782,101 @@ class MailThread(models.AbstractModel):
             if request_list and "suggestedRecipients" in request_list:
                 res["suggestedRecipients"] = thread._message_get_suggested_recipients()
             store.add(thread, res, as_thread=True)
+||||||| 8688f5a2f1af1c2bdcdc513d9c1e5da76f0fe9fd
+    def _get_mail_thread_data(self, request_list):
+        res = {'hasWriteAccess': False, 'hasReadAccess': True}
+        if not self:
+            res['hasReadAccess'] = False
+            return res
+        res['canPostOnReadonly'] = self._mail_post_access == 'read'
+=======
+    def _get_mail_thread_data(self, request_list):
+        res = {'hasWriteAccess': False, 'hasReadAccess': True}
+        if not self:
+            res['hasReadAccess'] = False
+            res['canPostOnReadonly'] = False
+            return res
+>>>>>>> c9dbffe275eabaf5f5ba29694f6a8988292df045
 
+<<<<<<< ffd894249961dee7991adde703f810c996d71cf3
     @api.model
     def get_views(self, views, options=None):
         res = super().get_views(views, options)
         if "form" in res["views"] and isinstance(self.env[self._name], self.env.registry['mail.activity.mixin']):
             res["models"][self._name]["has_activities"] = True
+||||||| 8688f5a2f1af1c2bdcdc513d9c1e5da76f0fe9fd
+        self.ensure_one()
+        try:
+            self.check_access_rights("write")
+            self.check_access_rule("write")
+            res['hasWriteAccess'] = True
+        except AccessError:
+            pass
+        if 'activities' in request_list:
+            res['activities'] = self.with_context(active_test=True).activity_ids.activity_format()
+        if 'attachments' in request_list:
+            res['attachments'] = self._get_mail_thread_data_attachments()._attachment_format()
+        if 'followers' in request_list:
+            res['followersCount'] = self.env['mail.followers'].search_count([
+                ("res_id", "=", self.id),
+                ("res_model", "=", self._name)
+            ])
+            self_follower = self.env['mail.followers'].search([
+                ("res_id", "=", self.id),
+                ("res_model", "=", self._name),
+                ['partner_id', '=', self.env.user.partner_id.id]
+            ])._format_for_chatter()
+            res['selfFollower'] = self_follower[0] if len(self_follower) > 0 else None
+            res['followers'] = self.message_get_followers()
+            subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_comment')
+            res['recipientsCount'] = self.env['mail.followers'].search_count([
+                ("res_id", "=", self.id),
+                ("res_model", "=", self._name),
+                ('partner_id', '!=', self.env.user.partner_id.id),
+                ('subtype_ids', '=', subtype_id),
+                ("partner_id.active", "=", True)
+            ])
+            res['recipients'] = self.message_get_followers(filter_recipients=True)
+        if 'suggestedRecipients' in request_list:
+            res['suggestedRecipients'] = self._message_get_suggested_recipients()[self.id]
+=======
+        self.ensure_one()
+        res['canPostOnReadonly'] = self._get_mail_message_access(self.ids, 'create') == "read"
+        try:
+            self.check_access_rights("write")
+            self.check_access_rule("write")
+            res['hasWriteAccess'] = True
+        except AccessError:
+            pass
+
+        if 'activities' in request_list:
+            res['activities'] = self.with_context(active_test=True).activity_ids.activity_format()
+        if 'attachments' in request_list:
+            res['attachments'] = self._get_mail_thread_data_attachments()._attachment_format()
+        if 'followers' in request_list:
+            res['followersCount'] = self.env['mail.followers'].search_count([
+                ("res_id", "=", self.id),
+                ("res_model", "=", self._name)
+            ])
+            self_follower = self.env['mail.followers'].search([
+                ("res_id", "=", self.id),
+                ("res_model", "=", self._name),
+                ['partner_id', '=', self.env.user.partner_id.id]
+            ])._format_for_chatter()
+            res['selfFollower'] = self_follower[0] if len(self_follower) > 0 else None
+            res['followers'] = self.message_get_followers()
+            subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_comment')
+            res['recipientsCount'] = self.env['mail.followers'].search_count([
+                ("res_id", "=", self.id),
+                ("res_model", "=", self._name),
+                ('partner_id', '!=', self.env.user.partner_id.id),
+                ('subtype_ids', '=', subtype_id),
+                ("partner_id.active", "=", True)
+            ])
+            res['recipients'] = self.message_get_followers(filter_recipients=True)
+        if 'suggestedRecipients' in request_list:
+            res['suggestedRecipients'] = self._message_get_suggested_recipients()[self.id]
+>>>>>>> c9dbffe275eabaf5f5ba29694f6a8988292df045
         return res
 
     @api.model

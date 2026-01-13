@@ -208,6 +208,7 @@ class MailActivity(models.Model):
         if not self:
             return result
 
+<<<<<<< ffd894249961dee7991adde703f810c996d71cf3
         # determine activities on which to check the related document
         if operation == 'read':
             # check activities allowed by access rules
@@ -249,6 +250,42 @@ class MailActivity(models.Model):
                 result = (result[0] + forbidden, result[1])
             else:
                 result = (forbidden, lambda: forbidden._make_access_error(operation))
+||||||| 8688f5a2f1af1c2bdcdc513d9c1e5da76f0fe9fd
+        # fall back on related document access right checks. Use the same as defined for mail.thread
+        # if available; otherwise fall back on read for read, write for other operations.
+        activity_to_documents = dict()
+        for activity in remaining_sudo:
+            # write / unlink: As unlinking a document bypasses access rights checks on related activities
+            # this will not prevent people from deleting documents with activities
+            # create / read: just check rights on related document
+            activity_to_documents.setdefault(activity.res_model, list()).append(activity.res_id)
+        for doc_model, doc_ids in activity_to_documents.items():
+            if hasattr(self.env[doc_model], '_mail_post_access'):
+                doc_operation = self.env[doc_model]._mail_post_access
+            elif operation == 'read':
+                doc_operation = 'read'
+            else:
+                doc_operation = 'write'
+            right = self.env[doc_model].check_access_rights(doc_operation, raise_exception=False)
+            if right:
+                valid_doc_ids = getattr(self.env[doc_model].browse(doc_ids), filter_access_rules_method)(doc_operation)
+                valid += remaining.filtered(lambda activity: activity.res_model == doc_model and activity.res_id in valid_doc_ids.ids)
+=======
+        # fall back on related document access right checks. Use the same as defined for mail.thread
+        # if available; otherwise fall back on read for read, write for other operations.
+        activity_to_documents = dict()
+        for activity in remaining_sudo:
+            # write / unlink: As unlinking a document bypasses access rights checks on related activities
+            # this will not prevent people from deleting documents with activities
+            # create / read: just check rights on related document
+            activity_to_documents.setdefault(activity.res_model, list()).append(activity.res_id)
+        for doc_model, doc_ids in activity_to_documents.items():
+            allowed = self.env['mail.message']._filter_records_for_message_operation(
+                doc_model, doc_ids, operation, filter_python=True,
+            )
+            if allowed:
+                valid += remaining.filtered(lambda activity: activity.res_model == doc_model and activity.res_id in allowed.ids)
+>>>>>>> c9dbffe275eabaf5f5ba29694f6a8988292df045
 
         return result
 
