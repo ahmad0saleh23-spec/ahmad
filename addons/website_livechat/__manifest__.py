@@ -20,6 +20,8 @@
     'demo': [
         'data/website_livechat_chatbot_demo.xml',
         'demo/im_livechat_session_11.xml',
+        'demo/im_livechat_session_12.xml',
+        'demo/im_livechat_session_15.xml',
     ],
     'assets': {
         "im_livechat.assets_embed_core": [
