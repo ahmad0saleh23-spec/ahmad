@@ -158,6 +158,8 @@ class SaleOrderLine(models.Model):
                 if line.task_id and line.product_id.type == 'service':
                     allocated_hours = line._convert_qty_company_hours(line.task_id.company_id or self.env.user.company_id)
                     line.task_id.write({'allocated_hours': allocated_hours})
+                if line.product_id.type == 'service' and vals.get('product_uom_qty') > 0 and not line.project_id:
+                    line._timesheet_service_generation()
         return result
 
     def copy_data(self, default=None):
@@ -378,6 +380,8 @@ class SaleOrderLine(models.Model):
         for so_line in so_line_new_project.sorted(lambda sol: (sol.sequence, sol.id)):
             project = False
             if so_line.product_id.service_tracking in ['project_only', 'task_in_project']:
+                if so_line._is_line_optional() and so_line.product_uom_qty == 0:
+                    continue
                 project = so_line.project_id
             if not project and _can_create_project(so_line):
                 # If no reference analytic account exists, set the account of the generated project to the account of the project's SO or create a new one
