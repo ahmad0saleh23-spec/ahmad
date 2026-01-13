@@ -25,6 +25,7 @@ export class SnippetModel extends Reactive {
             snippet_content: [],
             snippet_custom_content: [],
         };
+        this.originalSnippets = {};
     }
 
     get hasCustomGroup() {
@@ -187,6 +188,7 @@ export class SnippetModel extends Reactive {
     computeSnippetTemplates(snippetsDocument) {
         const snippetsBody = snippetsDocument.body;
         this.snippetsByCategory = {};
+        this.originalSnippets = {};
         for (const snippetCategory of snippetsBody.querySelectorAll("snippets")) {
             const snippets = [];
             for (const snippetEl of snippetCategory.children) {
@@ -232,6 +234,9 @@ export class SnippetModel extends Reactive {
                         snippet.groupName = "custom";
                         snippet.isCustom = true;
                         break;
+                }
+                if (["snippet_structure", "snippet_content"].includes(snippetCategory.id)) {
+                    this.originalSnippets[snippet.name] ??= snippet;
                 }
                 snippets.push(snippet);
             }
@@ -402,9 +407,17 @@ export class SnippetModel extends Reactive {
         if (!snippetKey) {
             return;
         }
+<<<<<<< 732cef26c604e2f516e99c1acdfaa63fbfdccccb
         return [...this.snippetInnerContents, ...this.snippetStructures].find(
             (snippet) => snippet.name === snippetKey
         );
+||||||| 447e178a6f71a1f8bf0fbb505eaae3ff1adbd6cc
+        return [...this.snippetStructures, ...this.snippetInnerContents].find(
+            (snippet) => snippet.name === snippetKey
+        );
+=======
+        return this.originalSnippets[snippetKey];
+>>>>>>> f73350310828315a2330346a9652b79f322ff4f9
     }
 
     /**
