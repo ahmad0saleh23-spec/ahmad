@@ -233,7 +233,21 @@ class StockMove(models.Model):
             return 0
         total_value = sum(self.mapped('value'))
         total_qty = sum(m._get_valued_qty() for m in self)
-        return total_value / total_qty if total_qty else self.product_id.standard_price
+        return total_value / total_qty if total_qty else 0
+
+    def _get_cogs_price_unit(self, quantity=0):
+        """ Returns the COGS unit price to value this stock move
+        quantity should be given in product uom """
+        moves = self.filtered(lambda m: m.state == 'done')
+        if not moves:
+            if self.product_id.cost_method in ['standard', 'average']:
+                return self.product_id.standard_price
+            return self.product_id._run_fifo(quantity)
+
+        total_qty = sum(m._get_valued_qty() for m in moves)
+        total_value = sum(moves.mapped('value')) if self.product_id.cost_method == 'fifo' else self.product_id.standard_price
+
+        return total_value / total_qty if total_qty else 0
 
     @api.model
     def _get_valued_types(self):
@@ -292,7 +306,7 @@ class StockMove(models.Model):
                 move.value = move.product_id.with_context(fifo_qty_already_processed=fifo_qty_processed[move.product_id])._run_fifo(valued_qty)
                 fifo_qty_processed[move.product_id] += valued_qty
             else:
-                qty = move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id, rounding_method='HALF-UP')
+                qty = move.product_uom._compute_quantity(move._get_valued_qty(), move.product_id.uom_id, rounding_method='HALF-UP')
                 move.value = move.product_id.standard_price * qty
 
         # Recompute the standard price
@@ -442,6 +456,7 @@ class StockMove(models.Model):
         std_price = std_price if std_price else self.product_id.standard_price
         if at_date and self.product_id.cost_method == 'standard':
             std_price = std_price or self.product_id._get_standard_price_at_date(at_date)
+        quantity = self._get_valued_qty()
         return {
             'value': std_price * quantity,
             'quantity': quantity,
