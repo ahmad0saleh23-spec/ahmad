@@ -1,0 +1,59 @@
+<odoo>
+<template id="s_mail_block_header_view" name="View Online">
+    <section class="o_snippet_view_in_browser o_mail_snippet_general pt16 pb16" style="text-align: center; padding-left: 15px; padding-right: 15px;" data-name="View Online">
+        <p class="mb-0">
+            <a href="/view">View Online</a>
+        </p>
+    </section>
+</template>
+
+<template id="s_centered_alert_info_cta_badge" name="Alert Info CTA Badge">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="alert alert-info">
+            <p><span class="fa fa-shopping-cart me-2"/>Huge holiday sale savings. Don't miss out. <a href="#">Shop Now</a></p>
+        </div>
+    </section>
+</template>
+
+<template id="s_section_mobile" name="Section Mobile">
+    <section class="o_mail_snippet_general" data-vxml="001">
+        <div class="container">
+            <div class="row">
+                <div class="col-6">
+                    <img src="https://www.odoo.com/web/image/38874595-16ef5349/odoo-mobile.png" alt="Odoo Mobile" />
+                </div>
+                <div class="col-6">
+                    <p>Available for iOS and Android.</p>
+                    <a href="https://play.google.com/store/apps/details?id=com.odoo.mobile" target="_blank">
+                        <img src="https://download.odoocdn.com/digests/digest/static/src/img/google_play.png" alt="Google Play Store"/>
+                    </a>
+                    <a href="https://itunes.apple.com/us/app/odoo/id1272543640" target="_blank">
+                        <img src="https://download.odoocdn.com/digests/digest/static/src/img/app_store.png" alt="App Store"/>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>
+
+<template id="s_coupon_code" name="Promo Code">
+    <section class="s_discount2 o_mail_block_discount2 o_mail_snippet_general pt32 pb32" style="padding-left: 15px; padding-right: 15px;" data-vxml="001">
+        <h2 style="text-align: center;"><span><font style="font-weight: bolder;">GET $20 OFF</font></span></h2>
+        <p style="text-align: center;">
+            Here's your coupon code - but hurry! Ends 9/28
+        </p>
+        <table border="0" cellpadding="0" cellspacing="0" align="center" class="border" style="border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">
+            <tr>
+                <td width="50" height="50" align="center" class="o_mail_no_options mx-auto o_cc o_cc3" style="width:50px!important; min-width: 50px; max-width:5.6rem; text-align: center;"><span class="fa fa-2x fa-ticket"/></td>
+                <td width="200" height="50" align="center" class="o_cc" style="font-size: 15px; line-height: 22px; font-weight: 700; min-width: 150px; width: 200px; text-align: center;"><p class="mb0">ENDOFSUMMER20</p></td>
+            </tr>
+        </table>
+        <div class="s_hr o_mail_snippet_general o_not_editable o_colored_level pt8 pb8" data-name="Separator">
+            <hr class="w-100 mx-auto" style="border-top-width: 0px !important;"/>
+        </div>
+        <p style="text-align:center;">
+            <a role="button" href="#" class="btn btn-primary">Use now</a>
+        </p>
+    </section>
+</template>
+</odoo>
