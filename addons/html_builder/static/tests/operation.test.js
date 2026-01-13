@@ -14,6 +14,72 @@ import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 
+describe("CustomMutex", () => {
+    test("skips queued actions until emptied after clearQueue", async () => {
+        const operation = new Operation();
+        const { mutex } = operation;
+        const firstStarted = Promise.withResolvers();
+        const firstDone = Promise.withResolvers();
+
+        mutex.exec(async () => {
+            expect.step("first start");
+            firstStarted.resolve();
+            await firstDone.promise;
+            expect.step("first done");
+        });
+
+        await firstStarted.promise;
+        mutex.clearQueue();
+        mutex.exec(() => {
+            expect.step("skip 1");
+        });
+        mutex.exec(() => {
+            expect.step("skip 2");
+        });
+
+        firstDone.resolve();
+        await mutex.getUnlockedDef();
+
+        await mutex.exec(() => {
+            expect.step("after clear");
+        });
+
+        expect.verifySteps(["first start", "first done", "after clear"]);
+    });
+});
+
+describe("Operation timeout", () => {
+    test("shows notification when a long apply times out", async () => {
+        addBuilderAction({
+            timeoutAction: class extends BuilderAction {
+                static id = "timeoutAction";
+
+                async apply() {
+                    expect.step("apply start");
+                    await new Promise((resolve) => setTimeout(resolve, 15000));
+                    expect.step("apply end");
+                }
+            },
+        });
+        addBuilderOption(
+            class extends BaseOptionComponent {
+                static selector = ".test-options-target";
+                static template = xml`<BuilderButton action="'timeoutAction'"/>`;
+            }
+        );
+
+        await setupHTMLBuilder(`<div class="test-options-target">TEST</div>`);
+        await contains(":iframe .test-options-target").click();
+        await contains("[data-action-id='timeoutAction']").click();
+
+        await advanceTime(15000);
+        await tick();
+
+        expect(".o_notification").toHaveCount(1);
+        expect.verifySteps(["apply start", "apply end"]);
+    });
+});
+
 test("handle 3 concurrent cancellable operations (with delay)", async () => {
     const operation = new Operation();
     function makeCall(data) {
