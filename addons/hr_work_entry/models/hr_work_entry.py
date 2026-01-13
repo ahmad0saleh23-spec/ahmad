@@ -46,8 +46,14 @@ class HrWorkEntry(models.Model):
         default=lambda self: self.env.company)
     conflict = fields.Boolean('Conflicts', compute='_compute_conflict', store=True)  # Used to show conflicting work entries first
     department_id = fields.Many2one('hr.department', related='employee_id.department_id', store=True)
+<<<<<<< 6c901f77a6a4fc2f2dc3fdb3dde53dc80afdfea5
     country_id = fields.Many2one('res.country', related='employee_id.company_id.country_id')
     amount_rate = fields.Float("Pay rate")
+||||||| 64884b235383a4aab6ad70aec6c6328e8a9e5ed2
+    country_id = fields.Many2one('res.country', related='employee_id.company_id.country_id')
+=======
+    country_id = fields.Many2one('res.country', related='employee_id.company_id.country_id', search='_search_country_id')
+>>>>>>> 22ea7c7236db332d0e947e3ef88b1a475fcf58af
 
     # FROM 7s by query to 2ms (with 2.6 millions entries)
     _contract_date_start_stop_idx = models.Index("(version_id, date) WHERE state IN ('draft', 'validated')")
@@ -334,8 +340,15 @@ class HrWorkEntry(models.Model):
                 # New work entries are handled in the create method,
                 # no need to reload work entries.
                 work_entries.exists()._check_if_error()
+<<<<<<< 6c901f77a6a4fc2f2dc3fdb3dde53dc80afdfea5
 
     def _get_work_entry_type_domain(self):
         if len(self.env.companies.country_id.ids) > 1:
             return [('country_id', '=', False)]
         return ['|', ('country_id', '=', False), ('country_id', 'in', self.env.companies.country_id.ids)]
+||||||| 64884b235383a4aab6ad70aec6c6328e8a9e5ed2
+=======
+
+    def _search_country_id(self, operator, value):
+        return [('employee_id.company_id.partner_id.country_id', operator, value)]
+>>>>>>> 22ea7c7236db332d0e947e3ef88b1a475fcf58af
