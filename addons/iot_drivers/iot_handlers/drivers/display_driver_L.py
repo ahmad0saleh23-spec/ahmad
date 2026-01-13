@@ -85,7 +85,7 @@ class DisplayDriver(Driver):
             return data.get(self.device_identifier)
         except requests.exceptions.RequestException:
             _logger.exception("Failed to get display URL from server")
-        except json.decoder.JSONDecodeError:
+        except json.JSONDecodeError:
             return response.content.decode('utf8')
 
     def _action_update_url(self, data):

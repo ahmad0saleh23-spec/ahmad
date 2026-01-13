@@ -1,5 +1,5 @@
 import json
-from json.decoder import JSONDecodeError
+from json import JSONDecodeError
 from typing import Union
 
 from .exceptions import InvalidAuthenticationResponse, InvalidJSONStructure

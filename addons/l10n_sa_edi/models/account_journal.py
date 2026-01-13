@@ -560,7 +560,7 @@ class AccountJournal(models.Model):
 
         try:
             response_data = request_response.json()
-        except json.decoder.JSONDecodeError:
+        except json.JSONDecodeError:
             return {
                 'error': _("JSON response from ZATCA could not be decoded"),
                 'blocking_level': 'error'
