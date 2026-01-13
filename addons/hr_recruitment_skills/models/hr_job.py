@@ -45,11 +45,17 @@ class HrJob(models.Model):
 
     def action_search_matching_applicants(self):
         self.ensure_one()
-        help_message_1 = self.env._("No Matching Applicants")
-        help_message_2 = self.env._("We do not have any applicants who meet the skill requirements for this job position in the database at the moment.")
+        help_message_1 = self.env._("No Matching %s", "Talents" if self.env.context.get('search_default_talents', False) else "Applicants")
+        help_message_2 = self.env._("We do not have any %s who meet the skill requirements for this job position in the database at the moment.",
+                                    "talents" if self.env.context.get('search_default_talents', False) else "applicants")
         action = self.env['ir.actions.actions']._for_xml_id('hr_recruitment.crm_case_categ0_act_job')
         context = literal_eval(action['context'])
         context['matching_job_id'] = self.id
+        # This action always comes with search_default_applicant. For the Matching Talents view however,
+        # we want talents to be the default search.
+        if self.env.context.get('search_default_talents', False) and context['search_default_applicants']:
+            del context['search_default_applicants']
+            context['search_default_talents'] = True
         action.update({
             'name': self.env._("Matching Applicants"),
             'views': [
