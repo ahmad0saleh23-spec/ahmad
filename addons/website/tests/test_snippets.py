@@ -159,3 +159,20 @@ class TestSnippets(HttpCase):
         website.google_analytics_key = 'G-XXXXXXXXXXX'
         website.cookies_bar = True
         self.start_tour(website.get_client_action_url('/'), 'cookie_bar_updates_gtag_consent')
+
+    def test_change_cookie_policy_page(self):
+        website = self.env.ref('website.default_website')
+        website.google_analytics_key = 'G-XXXXXXXXXXX'
+        website.cookies_bar = True
+        self.page_1 = self.env["website.page"].create(
+            [
+                {
+                    "name": "Test Cookie page",
+                    "type": "qweb",
+                    "url": "/test-cookie-policy",
+                    "website_id": self.env.ref("website.default_website").id,
+                },
+            ],
+        )
+        website.cookie_policy_id = self.page_1
+        self.start_tour(website.get_client_action_url('/'), 'change_cookie_policy_page', login='admin')
