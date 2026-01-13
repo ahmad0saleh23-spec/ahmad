@@ -354,6 +354,7 @@ export async function setupWebsiteBuilder(
         getIframeCore: iframeInteractionAPI ? () => iframeInteractionAPI.getCore() : null,
         iframeInteractionAPI,
         stopInteraction: iframeInteractionAPI?.stopInteractions || null,
+        restartInteraction: iframeInteractionAPI?.restartInteraction || null,
     };
 }
 

@@ -139,13 +139,55 @@ const IFRAME_BOOTSTRAP_CODE = `
         };
     }
 
+    // Apply whitelist filter to interactions registry
+    window.__applyWhitelistFilter = function() {
+        if (!window.__interactionWhitelist || window.__interactionWhitelist.length === 0) {
+            return;
+        }
+
+        try {
+            if (!odoo?.loader?.modules?.has?.('@web/core/registry')) {
+                return;
+            }
+
+            const { registry } = odoo.loader.modules.get('@web/core/registry');
+            const interactionRegistry = registry.category('public.interactions');
+            const editRegistry = registry.category('public.interactions.edit');
+
+            // Store original content
+            const originalContent = { ...interactionRegistry.content };
+            const originalEditContent = editRegistry ? { ...editRegistry.content } : {};
+
+            // Clear registries
+            interactionRegistry.content = {};
+            if (editRegistry) {
+                editRegistry.content = {};
+            }
+
+            // Re-add only whitelisted interactions
+            for (const name of window.__interactionWhitelist) {
+                if (originalContent[name]) {
+                    interactionRegistry.content[name] = originalContent[name];
+                }
+                if (editRegistry && originalEditContent[name]) {
+                    editRegistry.content[name] = originalEditContent[name];
+                }
+            }
+        } catch (e) {
+            console.error('Failed to apply whitelist filter:', e);
+        }
+    };
+
     // Monitor for the public interaction service being created
     const checkForService = setInterval(() => {
         try {
             // Try to access the service
             if (typeof odoo !== 'undefined' && odoo.loader?.modules?.has?.('@web/public/interaction_service')) {
                 clearInterval(checkForService);
-                
+
+                // Apply whitelist BEFORE interactions start
+                window.__applyWhitelistFilter();
+
                 // Final attempt to apply all patches before marking ready
                 window.__applyInteractionPatches();
                 
@@ -256,7 +298,6 @@ export async function setupInteractionsInIframe(iframe, options = {}) {
 
                                 // Get the service instance
                                 const env = odoo.__WOWL_DEBUG__?.root?.env;
-                                debugger
                                 if (env?.services?.website_edit) {
                                     const target = document.querySelector('#wrapwrap') || document.body;
                                     env.services.website_edit.update(target, 'edit');
@@ -367,29 +408,31 @@ export async function setupInteractionsInIframe(iframe, options = {}) {
                 console.warn("Cannot start interactions: service not found or not ready");
             }
         },
+
+        /**
+         * Restart a specific interaction (stop then start on same element)
+         * Useful when element attributes change and interaction needs to re-initialize
+         */
+        restartInteraction: (el) => {
+            let service = iframeWindow.odoo?.__websitePublicInteractionService;
+
+            if (!service) {
+                const env = iframeWindow.odoo?.__WOWL_DEBUG__?.root?.env;
+                service = env?.services?.["public.interactions"];
+            }
+
+            if (service?.stopInteractions && service?.startInteractions) {
+                service.stopInteractions(el);
+                return service.startInteractions(el);
+            } else {
+                console.warn("Cannot restart interaction: service not found or not ready");
+            }
+        },
     };
 }
 
 /**
  * Creates a patching function that can be registered with setupInteractionsInIframe.
- * This is useful for creating patches with closure access to test variables.
- *
- * @param {Function} patchFactory - Function that receives the Interaction class and returns patch object
- * @returns {Function} - Patch function suitable for setupInteractionsInIframe
- * @example
- * const patch = createInteractionPatch((InteractionClass) => ({
- *     setup() {
- *         super.setup?.();
- *         expect.step("interaction-setup");
- *     }
- * }));
- */
-export function createInteractionPatch(patchFactory) {
-    return patchFactory;
-}
-
-/**
- * Helper to get the interaction service from an iframe after it's been initialized.
  *
  * @param {HTMLIFrameElement} iframe - The iframe element
  * @returns {Promise<Object>} The interaction service instance
