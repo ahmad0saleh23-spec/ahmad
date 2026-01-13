@@ -4,7 +4,13 @@ import { Domain } from "@web/core/domain";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { NO_RECORD_AT_THIS_POSITION, OdooPivotModel } from "./pivot_model";
-import { EvaluationError, PivotRuntimeDefinition, registries, helpers } from "@odoo/o-spreadsheet";
+import {
+    EvaluationError,
+    PivotRuntimeDefinition,
+    registries,
+    helpers,
+    constants,
+} from "@odoo/o-spreadsheet";
 import { LOADING_ERROR } from "@spreadsheet/data_sources/data_source";
 import { omit } from "@web/core/utils/objects";
 import { OdooPivotLoader } from "./odoo_pivot_loader";
@@ -12,6 +18,7 @@ import { OdooPivotLoader } from "./odoo_pivot_loader";
 const { pivotRegistry, supportedPivotPositionalFormulaRegistry } = registries;
 const { pivotTimeAdapter, toString, areDomainArgsFieldsValid, toNormalizedPivotValue, deepEquals } =
     helpers;
+const { PivotReloadType } = constants;
 
 /**
  * @typedef {import("@odoo/o-spreadsheet").FunctionResultObject} FunctionResultObject
@@ -80,6 +87,13 @@ export class OdooPivot {
         this.domainWithGlobalFilters = this.coreDefinition.domain;
     }
 
+    reload(reloadType) {
+        if (reloadType === PivotReloadType.NONE) {
+            return;
+        }
+        this.load({ reload: true });
+    }
+
     /**
      * @param {OdooPivotCoreDefinition} nextDefinition
      */
@@ -98,7 +112,7 @@ export class OdooPivot {
         ) {
             if (deepEquals(actualDefinition.measures, nextDefinition.measures)) {
                 // Nothing change for the table structure, no need to reload the data
-                return;
+                return PivotReloadType.NONE;
             }
             if (
                 !this.isMeasuresChangesRequireRPC(
@@ -112,10 +126,10 @@ export class OdooPivot {
                     this.getFields()
                 );
                 this.model.updateMeasures(runtimeDefinition.measures);
-                return;
+                return PivotReloadType.NONE;
             }
         }
-        this.load({ reload: true });
+        return PivotReloadType.ALL;
     }
 
     /**
