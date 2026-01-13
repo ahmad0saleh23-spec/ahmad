@@ -1,4 +1,4 @@
-import { Component, toRaw, useRef, useState } from "@odoo/owl";
+import { Component, toRaw, useRef, useState, onWillStart, onWillUpdateProps } from "@odoo/owl";
 import * as BarcodeScanner from "@web/core/barcode/barcode_dialog";
 import { isBarcodeScannerSupported } from "@web/core/barcode/barcode_video_scanner";
 import { isMobileOS } from "@web/core/browser/feature_detection";
@@ -125,7 +125,29 @@ export class Many2One extends Component {
         this.notification = useService("notification");
         this.orm = useService("orm");
 
-        this.state = useState({ isFloating: false });
+        this.state = useState({ isFloating: false, recordActive: true });
+
+        onWillStart(async () => {
+            try {
+                const fieldsInfo = await this.orm.call(
+                    this.props.relation,
+                    "fields_get",
+                    [["active", "x_active"]],
+                    { attributes: ["string"] }
+                );
+
+                if (fieldsInfo.active) {
+                    this.activeFieldName = "active";
+                } else if (fieldsInfo.x_active) {
+                    this.activeFieldName = "x_active";
+                }
+            } catch {
+                this.state.recordActive = true;
+            }
+
+            await this.isRecordActive();
+        });
+        onWillUpdateProps(this.isRecordActive);
 
         this.recordDialog = {
             open: useOpenMany2XRecord({
@@ -148,6 +170,25 @@ export class Many2One extends Component {
                 resModel: this.props.relation,
             }),
         };
+    }
+
+    async isRecordActive() {
+        if (this.activeFieldName) {
+            const resId = this.props.value.id;
+            const records = await this.orm.call(
+                this.props.relation,
+                "search_read",
+                [[["id", "=", resId]]],
+                {
+                    fields: [this.activeFieldName],
+                    limit: 1,
+                    context: { active_test: false },
+                }
+            );
+            if (records) {
+                this.state.recordActive = records[0][this.activeFieldName];
+            }
+        }
     }
 
     get activeActions() {
