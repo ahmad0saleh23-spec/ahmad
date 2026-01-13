@@ -5,6 +5,7 @@ import { useSequential } from "@mail/utils/common/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { createElementWithContent } from "@web/core/utils/html";
+import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 
 const commandRegistry = registry.category("discuss.channel_commands");
@@ -108,6 +109,21 @@ const threadPatch = {
             }
         }
         return super.post(...arguments);
+    },
+    get composerHidden() {
+        return (
+            this.channel?.is_readonly &&
+            !["admin", "owner"].includes(this.channel?.self_member_id?.channel_role)
+        );
+    },
+    get composerHiddenText() {
+        if (
+            this.channel?.is_readonly &&
+            !["admin", "owner"].includes(this.channel?.self_member_id?.channel_role)
+        ) {
+            return _t("This channel is read-only.");
+        }
+        return super.composerHiddenText;
     },
 };
 patch(Thread.prototype, threadPatch);

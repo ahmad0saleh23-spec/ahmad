@@ -575,19 +575,22 @@ class MailMessage(models.Model):
         for mid, message in messages_to_check.items():
             if (message.get('model') and message.get('res_id') and
                     message.get('message_type') != 'user_notification'):
-                model_docid_msgids[message['model']][message['res_id']].append(mid)
+                model_docid_msgids[message['model']][message['res_id']].append(message)
 
-        for model, docid_msgids in model_docid_msgids.items():
-            documents = self.env[model].browse(docid_msgids)
+        for model, docid_msgs in model_docid_msgids.items():
+            documents = self.env[model].browse(docid_msgs)
             # group documents per operation to check, based on mail.message access
             # note that some ids may be filtered out if (e.g. group limitation, ...)
             operation_res_ids = documents._mail_group_by_operation_for_mail_message_operation(operation)
             for record_operation, records in operation_res_ids.items():
                 check_result = records._check_access(record_operation)
                 forbidden_doc_ids = set(check_result[0]._ids) if check_result else set()
+                if hasattr(records, "_check_has_message_access"):
+                    if forbidden_records := records._check_has_message_access(operation, docid_msgs):
+                        forbidden_doc_ids |= set(forbidden_records._ids)
                 for res_id in (r.id for r in records if r.id not in forbidden_doc_ids):
-                    for mid in docid_msgids[res_id]:
-                        messages_to_check.pop(mid)
+                    for message in docid_msgs[res_id]:
+                        messages_to_check.pop(message["id"])
 
         if not messages_to_check:
             return forbidden
@@ -615,16 +618,16 @@ class MailMessage(models.Model):
                 return forbidden
 
             # Recipients condition for create (message_follower_ids)
-            for model, docid_msgids in model_docid_msgids.items():
+            for model, docid_msgs in model_docid_msgids.items():
                 domain = [
                     ('res_model', '=', model),
-                    ('res_id', 'in', list(docid_msgids)),
+                    ('res_id', 'in', list(docid_msgs)),
                     ('partner_id', '=', self.env.user.partner_id.id),
                 ]
                 followers = self.env['mail.followers'].sudo().search_fetch(domain, ['res_id'])
                 for follower in followers:
-                    for mid in docid_msgids[follower.res_id]:
-                        messages_to_check.pop(mid)
+                    for message in docid_msgs[follower.res_id]:
+                        messages_to_check.pop(message["id"])
 
             if not messages_to_check:
                 return forbidden
@@ -919,7 +922,8 @@ class MailMessage(models.Model):
     def unstar_all(self):
         """ Unstar messages for the current partner. """
         starred_messages = self.search([("starred_partner_ids", "in", self.env.user.partner_id.id)])
-        starred_messages.starred_partner_ids = [Command.unlink(self.env.user.partner_id.id)]
+        # sudo: a user should be able to unstar messages they can read
+        starred_messages.sudo().starred_partner_ids = [Command.unlink(self.env.user.partner_id.id)]
         self.env.user._bus_send(
             "mail.message/toggle_star", {"message_ids": starred_messages.ids, "starred": False}
         )
@@ -932,10 +936,11 @@ class MailMessage(models.Model):
         # a user should always be able to star a message they can read
         self.check_access('read')
         starred = not self.starred
+        # sudo: a user should be able to (un)star a message they can read
         if starred:
-            self.starred_partner_ids = [Command.link(self.env.user.partner_id.id)]
+            self.sudo().starred_partner_ids = [Command.link(self.env.user.partner_id.id)]
         else:
-            self.starred_partner_ids = [Command.unlink(self.env.user.partner_id.id)]
+            self.sudo().starred_partner_ids = [Command.unlink(self.env.user.partner_id.id)]
         self.env.user._bus_send(
             "mail.message/toggle_star", {"message_ids": [self.id], "starred": starred}
         )

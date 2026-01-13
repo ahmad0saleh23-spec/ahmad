@@ -791,6 +791,12 @@ export class Thread extends Record {
             }
         }
     }
+    get composerHidden() {
+        return false;
+    }
+    get composerHiddenText() {
+        return _t("You don't have permission to post messages in this channel.");
+    }
 }
 
 Thread.register();
