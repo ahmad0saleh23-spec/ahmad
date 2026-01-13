@@ -125,8 +125,8 @@
                     <meta itemprop="name" t-att-content="job.company_id.name"/>
                     <meta itemprop="logo" t-attf-content="/logo.png?company=#{job.company_id.id}"/>
                 </span>
-                <span t-if="job.address_id.sudo().contact_address" itemprop="jobLocation" itemscope="itemscope" itemtype="https://schema.org/Place">
-                    <meta itemprop="address" t-att-content="job.address_id.sudo().contact_address"/>
+                <span t-if="job.address_id.sudo().address" itemprop="jobLocation" itemscope="itemscope" itemtype="https://schema.org/Place">
+                    <meta itemprop="address" t-att-content="job.address_id.sudo().address"/>
                 </span>
                 <t t-else="">
                     <meta itemprop="jobLocationType" content="TELECOMMUTE"/>

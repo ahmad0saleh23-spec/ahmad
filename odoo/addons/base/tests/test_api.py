@@ -248,7 +248,7 @@ class TestAPI(SavepointCaseWithUserDemo):
 
         # fetch data in the cache
         for p in partners:
-            p.name, p.company_id.name, p.user_id.name, p.contact_address
+            p.name, p.company_id.name, p.user_id.name, p.address
         self.env.cache.check(self.env)
 
         # change its parent

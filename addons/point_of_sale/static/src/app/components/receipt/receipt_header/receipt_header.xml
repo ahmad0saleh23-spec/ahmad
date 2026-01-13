@@ -29,8 +29,8 @@
                     </t>
                     <span t-esc="order.partner_id.name" />
                 </div>
-                <div t-if="order.partner_id.pos_contact_address">
-                    <span t-esc="order.partner_id.pos_contact_address" />
+                <div t-if="order.partner_id.address_without_company">
+                    <span t-esc="order.partner_id.address_without_company" />
                 </div>
                 <div t-if="order.partner_id.vat">
                     <span t-esc="order.partner_id.vat" />
