@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import contextlib
 import json
 import logging
 import werkzeug
@@ -9,7 +10,7 @@ from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 
 from odoo import fields, http, SUPERUSER_ID, _
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 from odoo.http import request, content_disposition
 from odoo.tools import format_datetime, format_date, is_html_empty
@@ -32,15 +33,15 @@ class Survey(http.Controller):
         if not survey_token:
             return SurveySudo, UserInputSudo
         if answer_token:
-            answer_sudo = UserInputSudo.search(
-                Domain('survey_id', 'any',
-                    Domain('access_token', '=', survey_token)
-                    & Domain('active', 'in', (True, False))  # keeping active test for UserInput
-                ) & Domain('access_token', '=', answer_token), limit=1)
-            if answer_sudo:
+            with contextlib.suppress(AccessError):
+                answer_sudo = self.env.user._use_access_token(answer_token, 'access-survey-input')
                 return answer_sudo.survey_id, answer_sudo
 
-        return SurveySudo.with_context(active_test=False).search([('access_token', '=', survey_token)]), UserInputSudo
+        with contextlib.suppress(AccessError):
+            survey_sudo = self.env.user._use_access_token(survey_token, 'access-survey')
+            return survey_sudo, UserInputSudo
+
+        return SurveySudo, UserInputSudo
 
     def _check_validity(self, survey_sudo, answer_sudo, answer_token, ensure_token=True, check_partner=True):
         """ Check survey is open and can be taken. This does not check for
