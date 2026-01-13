@@ -723,7 +723,8 @@ class CalendarEvent(models.Model):
                 detached_events = event.with_context(skip_contact_description=True)._apply_recurrence_values(recurrence_values)
                 detached_events.active = False
 
-        events.filtered(lambda event: event.start > fields.Datetime.now()).attendee_ids._send_invitation_emails()
+        if self._must_send_invitation_emails_at_creation():
+            events.filtered(lambda event: event.start > fields.Datetime.now()).attendee_ids._send_invitation_emails()
 
         # update activities based on calendar event data, unless already prepared
         # above manually. Heuristic: a new command (0, 0, vals) is considered as
@@ -745,6 +746,10 @@ class CalendarEvent(models.Model):
             recurring_events.recurrence_id._setup_alarms()
             (alarm_events - recurring_events)._setup_alarms()
         return events.with_context(is_calendar_event_new=False)
+
+    @api.model
+    def _must_send_invitation_emails_at_creation(self):
+        return True
 
     def _compute_field_value(self, field):
         if field.compute_sudo:
