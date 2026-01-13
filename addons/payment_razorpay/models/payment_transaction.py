@@ -39,21 +39,33 @@ class PaymentTransaction(models.Model):
         if self.operation in ('online_token', 'offline'):
             return {}
 
+<<<<<<< 909357b860a0c64d404634ed7128578338e419d5
         customer_id = self._razorpay_create_customer().get('id')
         order_id = self._razorpay_create_order(customer_id).get('id')
 
         return {
+||||||| ed6e785dc1d919d9d9715f89b29fc80b28ca240b
+        customer_id = self._razorpay_create_customer()['id']
+        order_id = self._razorpay_create_order(customer_id)['id']
+        return {
+=======
+        customer_id = self._razorpay_create_customer()['id']
+        order_id = self._razorpay_create_order(customer_id)['id']
+        processing_values = {
+>>>>>>> ec54aca0da73a6dcc329c4a99cf7c44f8eb4ab9d
             'razorpay_key_id': self.provider_id.razorpay_key_id,
             'razorpay_public_token': self.provider_id.razorpay_public_token,
             'razorpay_customer_id': customer_id,
             'is_tokenize_request': self.tokenize,
             'razorpay_order_id': order_id,
-            'callback_url': url_join(
+        }
+        if self.payment_method_id.code in const.REDIRECT_PAYMENT_METHOD_CODES:
+            processing_values['callback_url'] = url_join(
                 self.provider_id.get_base_url(),
                 f'{RazorpayController._return_url}?{url_encode({"reference": self.reference})}'
-            ),
-            'redirect': self.payment_method_id.code in const.REDIRECT_PAYMENT_METHOD_CODES,
-        }
+            )
+
+        return processing_values
 
     def _razorpay_create_customer(self):
         """ Create and return a Customer object.
