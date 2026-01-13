@@ -1,4 +1,4 @@
-import { expect, test, describe, beforeEach, getFixture, before } from "@odoo/hoot";
+import { expect, test, describe, beforeEach, getFixture, before, waitUntil } from "@odoo/hoot";
 import {
     defineModels,
     fields,
@@ -138,7 +138,9 @@ class Mailing extends models.Model {
 
 class IrUiView extends models.Model {
     async render_public_asset(template, values) {
-        return unmockedOrm("ir.ui.view", "render_public_asset", [template, values], {});
+        const truc = await unmockedOrm("ir.ui.view", "render_public_asset", [template, values], {});
+        isIFrameLoaded = true;
+        return truc;
     }
 }
 
@@ -191,12 +193,20 @@ const mailViewArch = `
  * @type {MassMailingHtmlField}
  */
 let htmlField;
+let isIFrameLoaded;
+let valueUpdated;
 describe.current.tags("desktop");
 beforeEach(() => {
+    isIFrameLoaded = false;
+    valueUpdated = false;
     patchWithCleanup(MassMailingHtmlField.prototype, {
         setup() {
             super.setup();
             htmlField = this;
+        },
+        async updateValue() {
+            await super.updateValue(...arguments);
+            valueUpdated = true;
         },
     });
 });
@@ -314,6 +324,7 @@ describe("field HTML", () => {
             resId: 1,
             arch: mailViewArch,
         });
+        await waitUntil(() => isIFrameLoaded, { timeout: 3000 });
         await click(waitFor(":iframe .o_mailing_template_preview_wrapper [data-name='default']"));
         await waitFor(".o_mass_mailing_iframe_wrapper iframe:not(.d-none)");
         expect(await waitFor(":iframe .o_layout", { timeout: 3000 })).toHaveClass(
@@ -327,6 +338,7 @@ describe("field HTML", () => {
         await waitFor(".hb-row .hb-row-label span:contains(Domain)");
         expect(queryOne(".hb-row span.fa-filter + span").textContent.toLowerCase()).toBe("id = 1");
         await clickSave();
+        await waitUntil(() => valueUpdated);
         await waitFor("table[t-if]");
         expect(queryOne("table[t-if]")).toHaveAttribute(
             "t-if",
@@ -392,6 +404,7 @@ describe("field HTML: with loaded assets", () => {
             resId: 1,
             arch: mailViewArch,
         });
+        await waitUntil(() => isIFrameLoaded, { timeout: 3000 });
         await click(waitFor(":iframe .o_mailing_template_preview_wrapper [data-name='default']"));
         await waitFor(".o_mass_mailing_iframe_wrapper iframe:not(.d-none)");
         const { bundleControls } = await htmlField.ensureIframeLoaded();
