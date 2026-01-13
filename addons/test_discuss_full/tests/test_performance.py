@@ -247,7 +247,19 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 },
             )["channel_id"]
         )
+<<<<<<< 732cef26c604e2f516e99c1acdfaa63fbfdccccb
         self.channel_livechat_1.with_user(self.users[1]).message_post(body="test")
+||||||| 765caa2c9712691cf6fde55ccde7b0f6ba55f1d7
+        self.channel_livechat_1.with_user(self.users[1]).message_post(body="test")
+        # add conversation tags into livechat channels
+        self.conversation_tag = self.env["im_livechat.conversation.tag"].create({"name": "Support", "color": 1})
+        self.channel_livechat_1.livechat_conversation_tag_ids = [Command.link(self.conversation_tag.id)]
+=======
+        self.channel_livechat_1.with_user(self.users[1]).message_post(body="test", message_type="comment")
+        # add conversation tags into livechat channels
+        self.conversation_tag = self.env["im_livechat.conversation.tag"].create({"name": "Support", "color": 1})
+        self.channel_livechat_1.livechat_conversation_tag_ids = [Command.link(self.conversation_tag.id)]
+>>>>>>> 11407bf20b17715365f6a4393e445601eb3d457e
         self.authenticate(None, None)
         with patch(
             "odoo.http.GeoIP.country_code",
@@ -505,7 +517,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                     "id": "starred",
                     "model": "mail.box",
                 },
-                "initChannelsUnreadCounter": 2,
+                "initChannelsUnreadCounter": 3,
             },
         }
 
@@ -1213,7 +1225,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "is_favorite": False,
                 "livechat_member_type": "agent",
                 "last_interest_dt": member_0_last_interest_dt,
-                "message_unread_counter": 0,
+                "message_unread_counter": 1,
                 "message_unread_counter_bus_id": bus_last_id,
                 "mute_until_dt": False,
                 "last_seen_dt": member_0_last_seen_dt,
@@ -1517,7 +1529,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "incoming_email_cc": False,
                 "incoming_email_to": False,
                 "message_link_preview_ids": [],
-                "message_type": "notification",
+                "message_type": "comment",
                 "model": "discuss.channel",
                 "needaction": False,
                 "notification_ids": [],
