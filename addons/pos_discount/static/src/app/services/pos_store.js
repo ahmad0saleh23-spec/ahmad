@@ -54,9 +54,17 @@ patch(PosStore.prototype, {
         );
         for (const baseLine of globalDiscountBaseLines) {
             const extra_tax_data = accountTaxHelpers.export_base_line_extra_tax_data(baseLine);
+<<<<<<< 4105747d20b77c9988c98790b46e0ea78777047f
             extra_tax_data.discount_value = value;
             extra_tax_data.discount_type = type;
             const line = await this.addLineToOrder(
+||||||| 6c6153d3c1373cc40e2365fdf66b22c81be5ca89
+            extra_tax_data.discount_percentage = percent;
+            const line = await this.addLineToOrder(
+=======
+            extra_tax_data.discount_percentage = percent;
+            const line = await this.addLineToCurrentOrder(
+>>>>>>> 429108e9f23f9aa6d1b602612c2e7cef38acb089
                 {
                     product_id: baseLine.product_id,
                     price_unit: baseLine.price_unit,
@@ -65,7 +73,6 @@ patch(PosStore.prototype, {
                     product_tmpl_id: baseLine.product_id.product_tmpl_id,
                     extra_tax_data: extra_tax_data,
                 },
-                order,
                 { merge: false }
             );
             if (line) {
