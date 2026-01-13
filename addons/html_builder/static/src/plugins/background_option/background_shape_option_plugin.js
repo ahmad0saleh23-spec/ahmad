@@ -3,7 +3,7 @@ import { normalizeColor } from "@html_builder/utils/utils_css";
 import { Plugin } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { pick } from "@web/core/utils/objects";
+import { deepCopy, pick } from "@web/core/utils/objects";
 import { backgroundShapesDefinition } from "./background_shapes_definition";
 import { ShapeSelector } from "@html_builder/plugins/shape/shape_selector";
 import { getDefaultColors } from "./background_shape_option";
@@ -13,6 +13,7 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 import { getHtmlStyle } from "@html_editor/utils/formatting";
 
 /**
+ * @typedef {((shapeGroups: Object) => void)[]} background_shape_groups_handlers
  * @typedef {((editingElement: HTMLElement) => HTMLElement)[]} background_shape_target_providers
  */
 
@@ -29,6 +30,9 @@ export class BackgroundShapeOptionPlugin extends Plugin {
             SetBgAnimationSpeedAction,
             BackgroundShapeColorAction,
         },
+        background_shape_groups_handlers: withSequence(0, (shapeGroups) =>
+            Object.assign(shapeGroups, deepCopy(backgroundShapesDefinition))
+        ),
         background_shape_target_providers: withSequence(5, (editingElement) =>
             editingElement.querySelector(":scope > .o_we_bg_filter")
         ),
@@ -315,7 +319,12 @@ export class BackgroundShapeOptionPlugin extends Plugin {
         });
     }
     getBackgroundShapeGroups() {
-        return backgroundShapesDefinition;
+        if (!this.backgroundShapeGroups) {
+            const shapeGroups = {};
+            this.dispatchTo("background_shape_groups_handlers", shapeGroups);
+            this.backgroundShapeGroups = shapeGroups;
+        }
+        return this.backgroundShapeGroups;
     }
     getBackgroundShapes() {
         if (!this.backgroundShapesById) {
