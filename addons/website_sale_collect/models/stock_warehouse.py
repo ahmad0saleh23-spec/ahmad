@@ -14,8 +14,12 @@ class StockWarehouse(models.Model):
     def _prepare_pickup_location_data(self):
         # Prepare the warehouse location.
         wh_location = self.partner_id
-        if not wh_location.partner_latitude or not wh_location.partner_longitude:
+        if not wh_location.partner_latitude and not wh_location.partner_longitude:
             wh_location.geo_localize()  # Find the longitude and latitude of the warehouse.
+            # If failed to locate partner (will be improved in master).
+            if not wh_location.partner_latitude and not wh_location.partner_longitude:
+                # Set invalid latitude to avoid repeating the request for invalid addresses.
+                wh_location.partner_latitude = 91
 
         # Format the pickup location values of the warehouse.
         try:
