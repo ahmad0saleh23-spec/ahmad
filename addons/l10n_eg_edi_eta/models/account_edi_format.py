@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-
 import base64
 import json
 import logging
 import requests
 from werkzeug.urls import url_quote
 from base64 import b64encode
+from json import JSONDecodeError
 from odoo.addons.account.tools import LegacyHTTPAdapter
 
 from odoo import api, models, _
@@ -57,7 +57,7 @@ class AccountEdiFormat(models.Model):
         if not request_response.ok:
             try:
                 response_data = request_response.json()
-            except requests.exceptions.JSONDecodeError as ex:
+            except JSONDecodeError as ex:
                 return {
                     'error': str(ex),
                     'blocking_level': 'error'
@@ -70,7 +70,7 @@ class AccountEdiFormat(models.Model):
 
         try:
             response_data = request_response.json()
-        except requests.exceptions.JSONDecodeError:
+        except JSONDecodeError:
             response_data = {}
 
         return {

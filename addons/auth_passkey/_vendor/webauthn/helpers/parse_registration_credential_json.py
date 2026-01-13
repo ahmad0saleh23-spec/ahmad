@@ -1,5 +1,5 @@
 import json
-from json.decoder import JSONDecodeError
+from json import JSONDecodeError
 from typing import Union, Optional, List
 
 from .base64url_to_bytes import base64url_to_bytes

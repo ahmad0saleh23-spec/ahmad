@@ -40,7 +40,7 @@ def call_pine_labs(payment_method: object, endpoint: str, payload: dict) -> dict
     except requests.exceptions.Timeout as error:
         _logger.warning('Timeout: %r', error)
         return {'errorMessage': error}
-    except json.decoder.JSONDecodeError as error:
+    except json.JSONDecodeError as error:
         _logger.warning('JSONDecodeError: %r', error)
         return {'errorMessage': error}
 

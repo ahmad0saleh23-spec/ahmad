@@ -4581,7 +4581,7 @@ class MailThread(models.AbstractModel):
                 # remove trailing '\' as the error for that is unhelpful
                 truncated_body = body[:body_max_length].rstrip('\\')
                 truncated_body = json.loads(f'"{truncated_body}"')
-            except json.decoder.JSONDecodeError as json_error:
+            except json.JSONDecodeError as json_error:
                 truncated_body = json.loads(f'"{body[:json_error.pos - 2]}"')
             payload['options']['body'] = truncated_body
         return payload

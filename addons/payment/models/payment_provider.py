@@ -4,6 +4,7 @@ import uuid
 from pprint import pformat
 
 import requests
+from json import JSONDecodeError
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -804,7 +805,7 @@ class PaymentProvider(models.Model):
         except requests.exceptions.HTTPError:
             try:
                 error_msg = self._parse_response_error(response)
-            except requests.exceptions.JSONDecodeError:  # The provider failed to parse plain text.
+            except JSONDecodeError:  # The provider failed to parse plain text.
                 error_msg = response.text
             raise ValidationError(_("The payment provider rejected the request.\n%s", error_msg))
         return self._parse_response_content(response, **kwargs)

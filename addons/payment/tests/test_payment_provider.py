@@ -3,7 +3,7 @@
 from unittest.mock import patch
 
 import requests
-from requests.exceptions import JSONDecodeError
+from json import JSONDecodeError
 
 from odoo.exceptions import ValidationError
 from odoo.fields import Command
