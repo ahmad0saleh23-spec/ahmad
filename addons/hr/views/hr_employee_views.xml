@@ -359,7 +359,7 @@
                                                 nolabel="1"/>
                                             </div>
                                         <field name="contract_type_id" string="Employee Type" placeholder="Select employee type"
-                                                invisible="not has_country_contract_type" domain="[('country_id', '=', company_country_id)]"
+                                                invisible="not has_country_contract_type" domain="[('country_id', 'in', [company_country_id, False])]"
                                                 required="contract_date_start"/>
                                         <label for="contract_date_start" string="Contract"/>
                                         <div class="o_row" name="contract_dates">
