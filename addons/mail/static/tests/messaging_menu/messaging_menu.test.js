@@ -1,4 +1,5 @@
 import {
+    assertMessagingMenuTurnOnNotification,
     click,
     contains,
     defineMailModels,
@@ -16,6 +17,9 @@ import {
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
 import { mailDataHelpers } from "@mail/../tests/mock_server/mail_mock_server";
+import { makeRecordFieldLocalId } from "@mail/model/misc";
+import { Store } from "@mail/model/store";
+import { toRawValue } from "@mail/utils/common/local_storage";
 
 import { describe, expect, test } from "@odoo/hoot";
 import { Deferred, mockUserAgent } from "@odoo/hoot-mock";
@@ -97,15 +101,27 @@ test("rendering with chat push notification default permissions", async () => {
 });
 
 test("can quickly dismiss 'Turn on notification' suggestion", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "General" }); // dummy channel for proper awaiting for negative assertion
     patchBrowserNotification("default");
+    const IS_NOTIFICATION_PERMISSION_LS = makeRecordFieldLocalId(
+        Store.localId(),
+        "isNotificationPermissionDismissed"
+    );
     await start();
     await contains(".o-mail-MessagingMenu-counter:text('1')");
     await click(".o_menu_systray i[aria-label='Messages']");
-    await contains(".o-mail-NotificationItem");
-    await contains(".o-mail-NotificationItem-name:text('Turn on notifications')");
+    await assertMessagingMenuTurnOnNotification({
+        initAwaitingFn: async () => contains(".o-mail-NotificationItem:has(:text('General'))"),
+        isPresent: true,
+    });
+    expect(localStorage.getItem(IS_NOTIFICATION_PERMISSION_LS)).toBe(null);
     await click(".o-mail-NotificationItem:contains(Turn on notifications) [title='Dismiss']");
-    await contains(".o-mail-NotificationItem-name:text('Turn on notifications')", { count: 0 });
-    await contains(".o-mail-MessagingMenu-counter", { count: 0 });
+    await assertMessagingMenuTurnOnNotification({
+        initAwaitingFn: () => contains(".o-mail-MessagingMenu-counter", { count: 0 }),
+        isPresent: false,
+    });
+    expect(localStorage.getItem(IS_NOTIFICATION_PERMISSION_LS)).toBe(toRawValue(true));
 });
 
 test("rendering with chat push notification permissions denied", async () => {

@@ -1029,3 +1029,13 @@ export async function assertChatBubbleAndWindowImStatus(conversationName, count)
     ).toHaveCount(count);
     await click(`.o-mail-ChatWindow-header:has(:text(${conversationName}))`);
 }
+
+export async function assertMessagingMenuTurnOnNotification({ initAwaitingFn, isPresent }) {
+    await initAwaitingFn();
+    const selector = ".o-mail-NotificationItem:has(:text('Turn on notifications'))";
+    if (isPresent) {
+        expect(selector).toHaveCount(1);
+    } else {
+        expect(queryFirst(selector)).toBe(null);
+    }
+}
