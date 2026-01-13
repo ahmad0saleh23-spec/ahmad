@@ -59,7 +59,7 @@
                         </form>
                     </div>
                     <t t-elif="not hide_payment_button" t-call="payment.submit_button">
-                        <t t-set="submit_button_label">Pay now</t>
+                        <t t-set="submit_button_label"><span>Pay now</span></t>
                     </t>
                 </t>
                 <t t-else="">
