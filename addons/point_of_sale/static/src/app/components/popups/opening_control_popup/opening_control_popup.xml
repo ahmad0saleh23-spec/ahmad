@@ -25,6 +25,12 @@
                         <i class="fa fa-money" role="img" title="Open the money details popup"/>
                     </div>
                 </div>
+                <div class="py-1 mt-1 d-flex justify-content-between align-items-center" t-if="state.showWarning">
+                    <small class="text-danger">
+                        Difference from last closing :
+                        <strong t-esc="env.utils.formatCurrency(state.difference)"/>
+                    </small>
+                </div>
             </div>
             <div class="opening-notes-container d-flex flex-column align-items-start">
                 <label class="form-label" for="openingNotes">Opening note</label>

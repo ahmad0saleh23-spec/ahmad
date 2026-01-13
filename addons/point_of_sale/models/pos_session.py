@@ -71,6 +71,9 @@ class PosSession(models.Model):
         string='Before Closing Difference',
         help="Difference between the theoretical closing balance and the real closing balance.",
         readonly=True)
+    is_opening_less_than_last_closing = fields.Boolean(
+        compute='_compute_is_opening_less_than_last_closing',
+        string='Opening Less Than Last Closing')
 
     # Total Cash In/Out
     cash_real_transaction = fields.Monetary(string='Transaction', readonly=True)
@@ -233,6 +236,18 @@ class PosSession(models.Model):
             'product.pricelist.item': pricelist_item.read(pricelist_item_fields, load=False),
             'product.pricelist': pricelist.read(pricelist_fields, load=False)
         }
+
+    @api.depends('cash_register_balance_start', 'config_id')
+    def _compute_is_opening_less_than_last_closing(self):
+        for session in self:
+            prev = self.search([
+                ('config_id', '=', session.config_id.id),
+                ('id', '<', session.id),
+                ('state', '=', 'closed'),
+            ], limit=1)
+            session.is_opening_less_than_last_closing = (
+                prev and session.cash_register_balance_start < prev.cash_register_balance_end_real
+            )
 
     @api.depends('currency_id', 'company_id.currency_id')
     def _compute_is_in_company_currency(self):
