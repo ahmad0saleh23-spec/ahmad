@@ -1,11 +1,10 @@
-import { Component, useState, markup } from "@odoo/owl";
+import { Component, useState, markup, useEffect } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { PropertiesGroupByItem } from "@web/search/properties_group_by_item/properties_group_by_item";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
 import { sortBy } from "@web/core/utils/arrays";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { useCommand } from "@web/core/commands/command_hook";
 import { AccordionItem } from "@web/core/dropdown/accordion_item";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { CustomGroupByItem } from "@web/search/custom_group_by_item/custom_group_by_item";
@@ -37,9 +36,12 @@ export class SearchBarMenu extends Component {
     };
 
     setup() {
+        this.state = useState({
+            sharedFavoritesExpanded: false,
+            _originalAction: false,
+        });
         this.facet_icons = FACET_ICONS;
-        // Filter
-        this.actionService = useService("action");
+
         // GroupBy
         const fields = [];
         for (const [fieldName, field] of Object.entries(this.env.searchModel.searchViewFields)) {
@@ -48,14 +50,19 @@ export class SearchBarMenu extends Component {
             }
         }
         this.fields = sortBy(fields, "string");
-        // Favorite
-        this.state = useState({ sharedFavoritesExpanded: false });
-        useBus(this.env.searchModel, "update", this.render);
+
+        this.actionService = useService("action");
         this.dialogService = useService("dialog");
         this.notificationService = useService("notification");
-        useCommand(_t("Share"), () => this.copyViewUrlToClipboard(), {
-            hotkey: "alt+shift+h",
+        this.commandService = useService("command");
+        useBus(this.env.searchModel, "update", this.render);
+        useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
+            this.state._originalAction = this._getCurrentAction(); //  access to action onMount
         });
+        useEffect(
+            () => this._syncShareCommandForAction(),
+            () => [this.state._originalAction?.id]
+        );
     }
 
     // Filter Panel
@@ -63,6 +70,27 @@ export class SearchBarMenu extends Component {
         return this.env.searchModel.getSearchItems((searchItem) =>
             ["filter", "dateFilter"].includes(searchItem.type)
         );
+    }
+
+    /**
+     * Register the "Share" command only when the current action is a DB-backed action.
+     * If route directs to dynamic action we ignore it, allowing to share it would be confusing.
+     *
+     * @returns {void | (() => void)} Cleanup function
+     */
+    _syncShareCommandForAction() {
+        if (!this.state._originalAction?.id) {
+            return; // If it doesn't have an
+        }
+        const remove = this.commandService.add(_t("Share"), () => this.copyViewUrlToClipboard(), {
+            hotkey: "alt+shift+h",
+        });
+        return () => remove?.();
+    }
+
+    _getCurrentAction() {
+        const currentController = this.actionService.currentController;
+        return currentController && !currentController.virtual ? currentController.action : null;
     }
 
     async onAddCustomFilterClick() {
