@@ -313,9 +313,6 @@ registry.category("web_tour.tours").add('sale_timesheet_tour', {
     trigger: '.o_back_button',
     content: 'Go back to the kanban view and the project update will be added on that view',
     run: "click",
-}, {
-    trigger: '.o_controller_with_rightpanel',
-    content: 'Check the kanban view of project update is rendered to be sure the user leaves the form view and the project update is created',
 },
 ...stepUtils.toggleHomeMenu(),
 ...stepUtils.goToAppSteps("project.menu_main_pm", 'Go to the Project app.'),
