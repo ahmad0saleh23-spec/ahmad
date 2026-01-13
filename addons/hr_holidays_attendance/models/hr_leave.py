@@ -1,11 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
-from datetime import timedelta
 
-from odoo import api, fields, models, _
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools import float_round
+from odoo.fields import Domain
 
 
 class HrLeave(models.Model):
@@ -93,10 +92,12 @@ class HrLeave(models.Model):
     def action_approve(self, check_state=True):
         res = super().action_approve(check_state)
         self._check_overtime_deductible(self)
+        self._update_leaves_overtime()
         return res
 
     def action_refuse(self):
         res = super().action_refuse()
+        self._update_leaves_overtime()
         return res
 
     def _validate_leave_request(self):
@@ -109,17 +110,13 @@ class HrLeave(models.Model):
         return res
 
     def _update_leaves_overtime(self):
-        Attendance = self.env['hr.attendance']
-        dates = [
-            Attendance._attendance_date(leave.date_from, leave.employee_id)
-            for leave in self.filtered(lambda leave: leave.state == 'confirmed')
-        ]
-        if dates:
-            Attendance.search([
-                ('date', '>=', min(dates)),
-                ('date', '<=', max(dates)),
-                ('employee_id', 'in', self.employee_id.ids),
-            ])._update_overtimes()
+        self.env['hr.attendance'].sudo().search(
+            Domain.OR([
+                ('date', '>=', leave.date_from),
+                ('date', '<=', leave.date_to),
+                ('employee_id', '=', leave.employee_id.id),
+            ] for leave in self.filtered(lambda l: l.state == 'validate'))
+        )._update_overtime()
 
     def _force_cancel(self, *args, **kwargs):
         super()._force_cancel(*args, **kwargs)
